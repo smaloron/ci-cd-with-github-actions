@@ -1,0 +1,370 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-03-22T17:12:25.05327"><title>S&eacute;curit&eacute; des workflows | CI/CD avec Github Actions</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"exercice-final","level":0,"title":"Exercice final","anchor":"#exercice-final"},{"id":"conclusion-de-la-partie","level":0,"title":"Conclusion de la partie","anchor":"#conclusion-de-la-partie"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="S&eacute;curit&eacute; des workflows | CI/CD avec Github Actions"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="CI/CD avec Github Actions Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-08-03.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="S&eacute;curit&eacute; des workflows | CI/CD avec Github Actions"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-08-03.html#webpage",
+    "url": "writerside-documentation/module-08-03.html",
+    "name": "S&eacute;curit&eacute; des workflows | CI/CD avec Github Actions",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "CI/CD avec Github Actions Help"
+}</script><!-- End Schema.org --></head><body data-id="module-08-03" data-main-title="Sécurité des workflows" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-08-00.md|Bonnes pratiques avancées et retours d'expérience"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>CI/CD avec Github Actions  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-08-03" id="module-08-03.md">Sécurité des workflows</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><p id="zqsnl_6">Imaginez que vous confiez les cl&eacute;s de votre appartement &agrave; un serrurier pour qu'il change la serrure. Vous ne lui donneriez pas aussi les cl&eacute;s de votre voiture, de votre coffre-fort et de votre bureau. Pourtant, c'est exactement ce que font beaucoup de d&eacute;veloppeurs avec leurs workflows GitHub Actions : ils accordent toutes les permissions possibles &quot;pour que &ccedil;a marche&quot;, sans se demander quelles permissions sont r&eacute;ellement n&eacute;cessaires.</p><p id="zqsnl_7">Un workflow GitHub Actions a acc&egrave;s &agrave; votre code, vos secrets, votre registre d'images, et parfois m&ecirc;me &agrave; vos serveurs de production. Une faille de s&eacute;curit&eacute; dans un workflow peut avoir des cons&eacute;quences bien plus graves qu'un bug dans l'application. Dans cette partie, vous allez apprendre &agrave; verrouiller vos pipelines selon le principe du moindre privil&egrave;ge et &agrave; vous prot&eacute;ger contre les attaques les plus courantes sur les cha&icirc;nes CI/CD.</p><section class="chapter"><h3 id="le-principe-du-moindre-privil-ge-avec-permissions" data-toc="le-principe-du-moindre-privil-ge-avec-permissions">Le principe du moindre privil&egrave;ge avec <code class="code" id="zqsnl_22">permissions</code></h3><p id="zqsnl_12">Savez-vous quelles permissions votre workflow poss&egrave;de par d&eacute;faut ? Avant novembre 2023, le <code class="code" id="zqsnl_23">GITHUB_TOKEN</code> avait des permissions tr&egrave;s larges par d&eacute;faut : lecture et &eacute;criture sur le contenu, les packages, les issues, les pull requests, et plus encore. Aujourd'hui, les nouveaux d&eacute;p&ocirc;ts utilisent des permissions restreintes par d&eacute;faut, mais beaucoup de d&eacute;p&ocirc;ts existants conservent les anciens param&egrave;tres permissifs.</p><p id="zqsnl_13">Le principe du moindre privil&egrave;ge est simple : un workflow ne devrait avoir que les permissions strictement n&eacute;cessaires &agrave; son fonctionnement. Un job de lint n'a besoin que de lire le code source. Un job de build a besoin de lire le code et d'&eacute;crire dans le registre de packages. Un job de d&eacute;ploiement n'a pas besoin d'&eacute;crire dans les issues.</p><p id="zqsnl_14">GitHub Actions permet de d&eacute;clarer les permissions &agrave; deux niveaux : au niveau du workflow (qui s'applique &agrave; tous les jobs) et au niveau de chaque job (qui surcharge les permissions du workflow).</p><div class="code-block" data-lang="yaml">
+# Permissions minimales au niveau du workflow
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    # Hérite de contents: read, suffisant
+    runs-on: ubuntu-latest
+    steps: [...]
+
+  build:
+    runs-on: ubuntu-latest
+    # Surcharge pour ce job uniquement
+    permissions:
+      contents: read
+      packages: write
+    steps: [...]
+
+  security-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps: [...]
+</div><svg aria-roledescription="flowchart-v2" role="graphics-document document" viewBox="0 0 813.125 246"  class="flowchart" xmlns="http://www.w3.org/2000/svg" width="813.125" id="mermaid"><g><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="4.5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="11" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="-1" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="12" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="-1" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_A_B_0" d="M267.039,76.149L241.801,81.958C216.563,87.766,166.086,99.383,140.848,108.275C115.609,117.167,115.609,123.333,115.609,128.833C115.609,134.333,115.609,139.167,115.609,141.583L115.609,144"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_A_C_1" d="M393.695,86L393.695,90.167C393.695,94.333,393.695,102.667,393.695,108.917C393.695,115.167,393.695,119.333,393.695,122.833C393.695,126.333,393.695,129.167,393.695,130.583L393.695,132"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_A_D_2" d="M520.352,74.86L547.734,80.883C575.117,86.907,629.883,98.953,657.266,107.06C684.648,115.167,684.648,119.333,684.648,122.833C684.648,126.333,684.648,129.167,684.648,130.583L684.648,132"></path></g><g class="edgeLabels"><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(393.6953125, 47)" id="flowchart-A-24318" class="node default"><rect height="78" width="253.3125" y="-39" x="-126.65625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-96.65625, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="193.3125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Workflow<br>permissions: contents read</p></span></div></foreignObject></g></g><g transform="translate(115.609375, 187)" id="flowchart-B-24320" class="node default"><rect height="78" width="215.21875" y="-39" x="-107.609375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-77.609375, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="155.21875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Job lint<br>Hérite: contents read</p></span></div></foreignObject></g></g><g transform="translate(393.6953125, 187)" id="flowchart-C-24322" class="node default"><rect height="102" width="240.953125" y="-51" x="-120.4765625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-90.4765625, -36)" style="" class="label"><rect></rect><foreignObject height="72" width="180.953125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Job build<br>Surcharge: contents read<br>+ packages write</p></span></div></foreignObject></g></g><g transform="translate(684.6484375, 187)" id="flowchart-D-24324" class="node default"><rect height="102" width="240.953125" y="-51" x="-120.4765625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-90.4765625, -36)" style="" class="label"><rect></rect><foreignObject height="72" width="180.953125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Job security<br>Surcharge: contents read<br>+ security-events write</p></span></div></foreignObject></g></g></g></g></g></svg><p id="zqsnl_17">La bonne pratique est de d&eacute;clarer <code class="code" id="zqsnl_24">permissions: contents: read</code> au niveau du workflow, puis de surcharger au cas par cas dans les jobs qui ont besoin de permissions suppl&eacute;mentaires. Cela garantit que, par d&eacute;faut, aucun job ne peut modifier quoi que ce soit dans votre d&eacute;p&ocirc;t.</p><p id="zqsnl_18">Voici les permissions les plus courantes et leur usage :</p><div class="table-wrapper"><table class="wide" id="zqsnl_19"><thead><tr class="ijRowHead" id="zqsnl_25"><th id="zqsnl_32"><p>Permission</p></th><th id="zqsnl_33"><p>Quand l'accorder</p></th></tr></thead><tbody><tr id="zqsnl_26"><td id="zqsnl_34"><p><code class="code" id="zqsnl_36">contents: read</code></p></td><td id="zqsnl_35"><p>Checkout du code (presque tous les jobs)</p></td></tr><tr id="zqsnl_27"><td id="zqsnl_37"><p><code class="code" id="zqsnl_39">contents: write</code></p></td><td id="zqsnl_38"><p>Cr&eacute;er des tags, des releases, modifier des fichiers</p></td></tr><tr id="zqsnl_28"><td id="zqsnl_40"><p><code class="code" id="zqsnl_42">packages: write</code></p></td><td id="zqsnl_41"><p>Pousser une image vers GHCR</p></td></tr><tr id="zqsnl_29"><td id="zqsnl_43"><p><code class="code" id="zqsnl_45">security-events: write</code></p></td><td id="zqsnl_44"><p>Uploader des r&eacute;sultats SARIF (Trivy, CodeQL)</p></td></tr><tr id="zqsnl_30"><td id="zqsnl_46"><p><code class="code" id="zqsnl_48">pull-requests: write</code></p></td><td id="zqsnl_47"><p>Commenter ou labelliser des PRs</p></td></tr><tr id="zqsnl_31"><td id="zqsnl_49"><p><code class="code" id="zqsnl_51">issues: write</code></p></td><td id="zqsnl_50"><p>Cr&eacute;er ou modifier des issues</p></td></tr></tbody></table></div><section class="chapter"><h4 id="exemple-pratique-permissions" data-toc="exemple-pratique-permissions">Exemple pratique</h4><p id="zqsnl_52">Prenons un workflow complet et appliquons le moindre privil&egrave;ge :</p><div class="code-block" data-lang="yaml">
+name: CI/CD avec permissions minimales
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Défaut restrictif pour tout le workflow
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Analyse statique
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Pas de surcharge : contents: read suffit
+    steps:
+      - uses: actions/checkout@v6
+      - run: npx eslint .
+
+  test:
+    name: Tests
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Pas de surcharge : contents: read suffit
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm test
+
+  build:
+    name: Build et push vers GHCR
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Ce job doit écrire dans le registre
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: &gt;-
+            ghcr.io/${{
+              github.repository
+            }}:${{ github.sha }}
+
+  trivy:
+    name: Scan de sécurité
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Ce job doit uploader les résultats SARIF
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: &gt;-
+            ghcr.io/${{
+              github.repository
+            }}:${{ github.sha }}
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+      - uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: 'trivy-results.sarif'
+</div><p id="zqsnl_54">Chaque job ne poss&egrave;de que les permissions dont il a besoin. Si une action malveillante s'ex&eacute;cutait dans le job <code class="code" id="zqsnl_55">lint</code>, elle ne pourrait ni modifier le code, ni publier d'image, ni &eacute;crire dans l'onglet s&eacute;curit&eacute;.</p></section><section class="chapter"><h4 id="exercice-1" data-toc="exercice-1">Exercice 1</h4><p id="zqsnl_56">Le workflow suivant a des permissions trop larges. Identifiez les probl&egrave;mes et proposez des permissions minimales pour chaque job.</p><div class="code-block" data-lang="yaml">
+permissions:
+  contents: write
+  packages: write
+  issues: write
+  pull-requests: write
+  security-events: write
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: npx eslint .
+
+  deploy:
+    runs-on: [self-hosted, deploy]
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker compose pull
+      - run: docker compose up -d
+
+  notify:
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Commenter la PR en cas d'échec
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: 'Le pipeline a échoué.'
+            })
+</div><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-1" data-toc="correction-exercice-1">Correction exercice 1</h5></div><div class="collapse__content"><p id="zqsnl_59">Voici les permissions corrig&eacute;es :</p><div class="code-block" data-lang="yaml">
+# Défaut restrictif
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    # contents: read suffit (hérité)
+    steps:
+      - uses: actions/checkout@v6
+      - run: npx eslint .
+
+  deploy:
+    runs-on: [self-hosted, deploy]
+    # contents: read suffit pour checkout
+    # Le docker compose utilise GHCR via
+    # docker/login-action, pas via GITHUB_TOKEN
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker compose pull
+      - run: docker compose up -d
+
+  notify:
+    if: failure()
+    runs-on: ubuntu-latest
+    # Seul job qui a besoin d'écrire
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Commenter la PR en cas d'échec
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number:
+                context.issue.number,
+              body: 'Pipeline en échec.'
+            })
+</div><p id="zqsnl_61">Les permissions <code class="code" id="zqsnl_62">packages: write</code>, <code class="code" id="zqsnl_63">issues: write</code> et <code class="code" id="zqsnl_64">security-events: write</code> ont &eacute;t&eacute; retir&eacute;es car aucun job n'en a besoin. La permission <code class="code" id="zqsnl_65">pull-requests: write</code> est isol&eacute;e dans le seul job qui commente les PRs. Le job <code class="code" id="zqsnl_66">deploy</code> n'a besoin que de lire le code pour r&eacute;cup&eacute;rer le <code class="code" id="zqsnl_67">docker-compose.yml</code>.</p></div></div></section></section></section><section class="chapter"><h3 id="pingler-les-actions-par-sha-de-commit" data-toc="pingler-les-actions-par-sha-de-commit">&Eacute;pingler les actions par SHA de commit</h3><p id="zqsnl_68">Quand vous &eacute;crivez <code class="code" id="zqsnl_78">uses: actions/checkout@v6</code>, que se passe-t-il r&eacute;ellement ? GitHub r&eacute;sout le tag <code class="code" id="zqsnl_79">v4</code> vers le commit le plus r&eacute;cent de cette branche de release. Si le mainteneur de l'action (ou un attaquant qui a compromis son compte) publie une version malveillante sous le m&ecirc;me tag, votre workflow ex&eacute;cutera ce code malveillant sans que vous le sachiez.</p><p id="zqsnl_69">C'est ce qu'on appelle une attaque par compromission de la supply chain CI/CD. En 2022, plusieurs actions populaires ont &eacute;t&eacute; la cible de ce type d'attaque, exposant les secrets de milliers de d&eacute;p&ocirc;ts.</p><p id="zqsnl_70">La protection est simple : &eacute;pinglez les actions critiques par leur hash de commit complet (SHA) plut&ocirc;t que par un tag.</p><div class="code-block" data-lang="yaml">
+steps:
+  # Au lieu de :
+  # - uses: actions/checkout@v6
+  
+  # Préférer (SHA du tag v4.1.6) :
+  - uses: actions/checkout@a5ac7e51b41094c92402da3b24376905380afc29
+  
+  # Ajouter un commentaire avec le tag
+  # pour la lisibilité :
+  # actions/checkout@v6.1.6
+</div><p id="zqsnl_72">Le SHA est immuable : il pointe toujours vers exactement le m&ecirc;me code, quoi qu'il arrive au tag. M&ecirc;me si le tag est d&eacute;plac&eacute;, supprim&eacute; ou compromis, votre workflow continuera d'utiliser la version que vous avez v&eacute;rifi&eacute;e.</p><p id="zqsnl_73">En pratique, appliquez cette rigueur aux actions tierces utilis&eacute;es dans vos workflows de production. Pour les actions officielles GitHub (<code class="code" id="zqsnl_80">actions/checkout</code>, <code class="code" id="zqsnl_81">actions/cache</code>, <code class="code" id="zqsnl_82">actions/setup-node</code>), le risque est moindre, mais l'&eacute;pinglage reste une bonne habitude. Pour les actions de la communaut&eacute;, c'est indispensable.</p><p id="zqsnl_74">Pour maintenir les SHA &agrave; jour, utilisez Dependabot. GitHub propose une configuration d&eacute;di&eacute;e :</p><div class="code-block" data-lang="yaml">
+# .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: &quot;github-actions&quot;
+    directory: &quot;/&quot;
+    schedule:
+      interval: &quot;weekly&quot;
+</div><p id="zqsnl_76">Dependabot ouvrira automatiquement des PRs quand de nouvelles versions des actions sont disponibles, avec le SHA mis &agrave; jour.</p><section class="chapter"><h4 id="exercice-2" data-toc="exercice-2">Exercice 2</h4><p id="zqsnl_83">Convertissez le workflow suivant pour &eacute;pingler toutes les actions par SHA. Vous pouvez utiliser des SHA fictifs pour l'exercice, mais respectez le format (40 caract&egrave;res hexad&eacute;cimaux). Ajoutez un commentaire avec le tag d'origine pour chaque action.</p><div class="code-block" data-lang="yaml">
+steps:
+  - uses: actions/checkout@v6
+  - uses: actions/setup-node@v6
+  - uses: actions/cache@v5
+  - uses: docker/login-action@v4
+  - uses: docker/build-push-action@v7
+  - uses: aquasecurity/trivy-action@master
+</div><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-2" data-toc="correction-exercice-2">Correction exercice 2</h5></div><div class="collapse__content"><div class="code-block" data-lang="yaml">
+steps:
+  # actions/checkout@v6.1.6
+  - uses: actions/checkout@a5ac7e51b41094c92402da3b24376905380afc29
+
+  # actions/setup-node@v6.0.3
+  - uses: actions/setup-node@1e60f620b9541d16bece96c5465dc8ee9832be0b
+
+  # actions/cache@v5.0.2
+  - uses: actions/cache@0c45773b623bea8c8e75f6c82b208c3cf94d9d67
+
+  # docker/login-action@v4.2.0
+  - uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567
+
+  # docker/build-push-action@v7.5.0
+  - uses: docker/build-push-action@5cd11c3a4ced054e52bdec65044f009077786093
+
+  # aquasecurity/trivy-action@0.24.0
+  - uses: aquasecurity/trivy-action@6e7b7d1fd3e4fef0c5fa8cce1229c54b2c9a30c8
+</div><p id="zqsnl_87">Pour trouver les SHA r&eacute;els, rendez-vous sur la page &quot;Releases&quot; du d&eacute;p&ocirc;t GitHub de chaque action. Le SHA du commit est visible dans l'URL du tag ou via <code class="code" id="zqsnl_88">git ls-remote</code>. Les SHA utilis&eacute;s ci-dessus sont des exemples : v&eacute;rifiez toujours les SHA r&eacute;els avant de les utiliser en production.</p></div></div></section></section></section><section class="chapter"><h3 id="gestion-s-curis-e-des-secrets" data-toc="gestion-s-curis-e-des-secrets">Gestion s&eacute;curis&eacute;e des secrets</h3><p id="zqsnl_89">Comment vos secrets sont-ils consomm&eacute;s dans vos workflows ? Si la r&eacute;ponse implique un <code class="code" id="zqsnl_96">echo</code> ou une interpolation directe dans une commande <code class="code" id="zqsnl_97">run</code>, vous avez un probl&egrave;me de s&eacute;curit&eacute;.</p><p id="zqsnl_90">GitHub masque automatiquement les secrets dans les logs (ils apparaissent comme <code class="code" id="zqsnl_98">***</code>), mais cette protection a des limites. Si un secret est encod&eacute; en base64, d&eacute;coup&eacute; en morceaux, ou utilis&eacute; dans une URL, le masquage peut &eacute;chouer. La r&egrave;gle d'or est de ne jamais manipuler un secret dans un contexte o&ugrave; il pourrait fuiter.</p><p id="zqsnl_91">La bonne pratique est de passer les secrets via des variables d'environnement au niveau du step, jamais en les interpolant directement dans les commandes :</p><div class="code-block" data-lang="yaml">
+steps:
+  # MAUVAIS : interpolation directe
+  - name: Mauvaise pratique
+    run: |
+      curl -H &quot;Authorization: token ${{
+        secrets.API_KEY
+      }}&quot; https://api.example.com
+
+  # BON : variable d'environnement
+  - name: Bonne pratique
+    env:
+      API_KEY: ${{ secrets.API_KEY }}
+    run: |
+      curl -H &quot;Authorization: token $API_KEY&quot; \
+        https://api.example.com
+</div><p id="zqsnl_93">La diff&eacute;rence est subtile mais importante. Dans le premier cas, le secret est inject&eacute; directement dans la commande par le moteur de templates de GitHub Actions, avant que le shell ne l'ex&eacute;cute. Si la commande est logu&eacute;e, le secret appara&icirc;t en clair dans les traces du runner (m&ecirc;me si GitHub tente de le masquer dans l'interface). Dans le second cas, le secret est transmis via l'environnement du processus, sans jamais appara&icirc;tre dans la ligne de commande elle-m&ecirc;me.</p><p id="zqsnl_94">Autre bonne pratique : pr&eacute;f&eacute;rez les secrets d'environnement aux secrets de d&eacute;p&ocirc;t quand c'est possible. Les secrets d'environnement sont scop&eacute;s &agrave; un environnement sp&eacute;cifique (staging, production) et ne sont accessibles que par les jobs qui d&eacute;clarent cet environnement. Cela r&eacute;duit la surface d'exposition.</p><div class="code-block" data-lang="yaml">
+jobs:
+  deploy-staging:
+    environment: staging
+    # Accède aux secrets de l'environnement staging
+    steps:
+      - env:
+          DB_PASSWORD: &gt;-
+            ${{ secrets.DB_PASSWORD }}
+          # Ce DB_PASSWORD est différent de celui
+          # de production
+        run: ./deploy.sh
+
+  deploy-production:
+    environment: production
+    # Accède aux secrets de l'environnement production
+    steps:
+      - env:
+          DB_PASSWORD: &gt;-
+            ${{ secrets.DB_PASSWORD }}
+        run: ./deploy.sh
+</div></section></section><section class="chapter"><h2 id="exercice-final" data-toc="exercice-final">Exercice final</h2><p id="zqsnl_99">Vous devez auditer le workflow suivant et corriger toutes les failles de s&eacute;curit&eacute; que vous identifiez. Le workflow est fonctionnel mais pr&eacute;sente au moins cinq probl&egrave;mes de s&eacute;curit&eacute;.</p><div class="code-block" data-lang="yaml">
+name: Deploy
+
+on:
+  push:
+
+permissions: write-all
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: some-org/build-tool@main
+      - run: |
+          echo &quot;Token: ${{ secrets.DEPLOY_TOKEN }}&quot;
+          docker build -t app .
+          docker login ghcr.io -u user \
+            -p ${{ secrets.GHCR_PASSWORD }}
+          docker push ghcr.io/org/app:latest
+
+  deploy:
+    needs: build
+    runs-on: self-hosted
+    steps:
+      - run: |
+          export TOKEN=${{ secrets.DEPLOY_TOKEN }}
+          ssh deploy@server &quot;docker pull &amp;&amp; up&quot;
+</div><p id="zqsnl_101">Identifiez chaque probl&egrave;me, expliquez le risque, et proposez une version corrig&eacute;e.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-final" data-toc="correction-exercice-final">Correction exercice final</h3></div><div class="collapse__content"><p id="zqsnl_103">Les cinq probl&egrave;mes de s&eacute;curit&eacute; identifi&eacute;s sont les suivants.</p><p id="zqsnl_104"><span class="control" id="zqsnl_119">Probl&egrave;me 1 : <code class="code" id="zqsnl_120">permissions: write-all</code></span></p><p id="zqsnl_105">Le workflow accorde toutes les permissions en &eacute;criture &agrave; tous les jobs. Si l'action tierce <code class="code" id="zqsnl_121">some-org/build-tool</code> est compromise, elle a acc&egrave;s en &eacute;criture &agrave; tout le d&eacute;p&ocirc;t, aux packages, aux issues, etc.</p><p id="zqsnl_106"><span class="control" id="zqsnl_122">Probl&egrave;me 2 : action &eacute;pingl&eacute;e sur <code class="code" id="zqsnl_123">@main</code></span></p><p id="zqsnl_107">L'action <code class="code" id="zqsnl_124">some-org/build-tool@main</code> pointe vers la branche <code class="code" id="zqsnl_125">main</code> du d&eacute;p&ocirc;t, pas vers un tag ou un SHA. Le code de cette action peut changer &agrave; tout moment sans pr&eacute;avis. Un mainteneur malveillant (ou un compte compromis) peut injecter du code qui exfiltre vos secrets.</p><p id="zqsnl_108"><span class="control" id="zqsnl_126">Probl&egrave;me 3 : <code class="code" id="zqsnl_127">echo</code> d'un secret</span></p><p id="zqsnl_109">La ligne <code class="code" id="zqsnl_128">echo &quot;Token: ${{ secrets.DEPLOY_TOKEN }}&quot;</code> affiche le secret dans les logs. M&ecirc;me si GitHub le masque dans l'interface web, il reste visible dans les logs bruts du runner et potentiellement dans les artefacts.</p><p id="zqsnl_110"><span class="control" id="zqsnl_129">Probl&egrave;me 4 : secret en argument de ligne de commande</span></p><p id="zqsnl_111">La commande <code class="code" id="zqsnl_130">docker login -p ${{ secrets.GHCR_PASSWORD }}</code> passe le mot de passe en argument. Il est visible dans <code class="code" id="zqsnl_131">/proc</code> et dans l'historique des commandes du runner.</p><p id="zqsnl_112"><span class="control" id="zqsnl_132">Probl&egrave;me 5 : <code class="code" id="zqsnl_133">self-hosted</code> sans labels qualifiants</span></p><p id="zqsnl_113">Le job <code class="code" id="zqsnl_134">deploy</code> utilise <code class="code" id="zqsnl_135">runs-on: self-hosted</code> sans labels suppl&eacute;mentaires. N'importe quel runner auto-h&eacute;berg&eacute; de l'organisation peut prendre ce job, y compris des runners qui ne sont pas destin&eacute;s au d&eacute;ploiement.</p><p id="zqsnl_114"><span class="control" id="zqsnl_136">Probl&egrave;me 6 (bonus) : pas de filtres de d&eacute;clenchement</span></p><p id="zqsnl_115">Le workflow se d&eacute;clenche sur tout <code class="code" id="zqsnl_137">push</code> de toute branche, ce qui signifie que n'importe quel d&eacute;veloppeur peut d&eacute;clencher un d&eacute;ploiement en poussant sur n'importe quelle branche.</p><p id="zqsnl_116">Voici le workflow corrig&eacute; :</p><div class="code-block" data-lang="yaml">
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build et push de l'image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      # actions/checkout@v6.1.6
+      - uses: actions/checkout@a5ac7e51b41094c92402da3b24376905380afc29
+
+      # some-org/build-tool@v2.3.1
+      - uses: some-org/build-tool@abc123def456789abc123def456789abc123def4
+
+      - name: Se connecter à GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Construire et publier l'image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: &gt;-
+            ghcr.io/${{
+              github.repository
+            }}:${{ github.sha }}
+
+  deploy:
+    name: Deploiement production
+    needs: build
+    runs-on: [self-hosted, linux, deploy]
+    timeout-minutes: 10
+    environment:
+      name: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Deployer l'application
+        env:
+          DEPLOY_TOKEN: &gt;-
+            ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          ssh deploy@server \
+            &quot;docker pull &amp;&amp; docker compose up -d&quot;
+</div><p id="zqsnl_118">Les corrections appliqu&eacute;es : <code class="code" id="zqsnl_138">permissions</code> minimales par job, action tierce &eacute;pingl&eacute;e par SHA, suppression du <code class="code" id="zqsnl_139">echo</code> du secret, utilisation de <code class="code" id="zqsnl_140">docker/login-action</code> au lieu de <code class="code" id="zqsnl_141">docker login</code> en ligne de commande, labels sur le runner self-hosted, ajout d'un filtre de branche, secrets pass&eacute;s via <code class="code" id="zqsnl_142">env:</code>, et ajout de <code class="code" id="zqsnl_143">concurrency</code> sur le d&eacute;ploiement.</p></div></div></section></section><section class="chapter"><h2 id="conclusion-de-la-partie" data-toc="conclusion-de-la-partie">Conclusion de la partie</h2><p id="zqsnl_144">La s&eacute;curit&eacute; des workflows n'est pas un sujet optionnel r&eacute;serv&eacute; aux grandes entreprises. Chaque pipeline CI/CD est un vecteur d'attaque potentiel : il a acc&egrave;s &agrave; vos secrets, &agrave; votre code, et &agrave; vos serveurs. En appliquant le principe du moindre privil&egrave;ge, en &eacute;pinglant les actions par SHA, et en g&eacute;rant vos secrets avec pr&eacute;caution, vous r&eacute;duisez consid&eacute;rablement la surface d'attaque de votre cha&icirc;ne de livraison. Ces pratiques demandent un petit effort suppl&eacute;mentaire &agrave; la mise en place, mais elles vous prot&egrave;gent contre des incidents qui peuvent avoir des cons&eacute;quences tr&egrave;s lourdes.</p></section><div class="last-modified">18 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-08-02.html" class="navigation-links__prev">Performance et optimisation des co&ucirc;ts</a><a href="module-08-04.html" class="navigation-links__next">Gestion des &eacute;checs</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

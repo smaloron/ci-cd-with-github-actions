@@ -1,0 +1,266 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-03-22T17:12:26.535802"><title>TP : Votre premier pipeline GitHub Actions | CI/CD avec Github Actions</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"tape-1-pr-parer-le-projet","level":0,"title":"Étape 1 : Préparer le projet","anchor":"#tape-1-pr-parer-le-projet"},{"id":"tape-2-cr-er-le-premier-workflow","level":0,"title":"Étape 2 : Créer le premier workflow","anchor":"#tape-2-cr-er-le-premier-workflow"},{"id":"tape-3-provoquer-et-diagnostiquer-une-erreur","level":0,"title":"Étape 3 : Provoquer et diagnostiquer une erreur","anchor":"#tape-3-provoquer-et-diagnostiquer-une-erreur"},{"id":"tape-4-enrichir-le-pipeline","level":0,"title":"Étape 4 : Enrichir le pipeline","anchor":"#tape-4-enrichir-le-pipeline"},{"id":"correction-du-tp","level":0,"title":"Correction du TP","anchor":"#correction-du-tp"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="TP : Votre premier pipeline GitHub Actions | CI/CD avec Github Actions"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="CI/CD avec Github Actions Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-02-98-tp.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="TP : Votre premier pipeline GitHub Actions | CI/CD avec Github Actions"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-02-98-tp.html#webpage",
+    "url": "writerside-documentation/module-02-98-tp.html",
+    "name": "TP : Votre premier pipeline GitHub Actions | CI/CD avec Github Actions",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "CI/CD avec Github Actions Help"
+}</script><!-- End Schema.org --></head><body data-id="module-02-98-TP" data-main-title="TP : Votre premier pipeline GitHub Actions" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-02-00.md|Module 2 :  Premiers pas avec GitHub Actions"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>CI/CD avec Github Actions  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-02-98-TP" id="module-02-98-TP.md">TP : Votre premier pipeline GitHub Actions</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><section class="chapter"><h3 id="contexte-du-tp" data-toc="contexte-du-tp">Contexte du TP</h3><p id="quh1hu_13">Vous &ecirc;tes d&eacute;veloppeur junior dans une agence web. Votre tech lead vous confie un projet Node.js existant qui n'a aucune int&eacute;gration continue. Le projet est une API REST simple qui g&egrave;re une liste de t&acirc;ches (todo list). Le code source est h&eacute;berg&eacute; sur GitHub, les tests unitaires sont &eacute;crits et fonctionnent en local, mais personne ne les lance syst&eacute;matiquement avant de merger du code.</p><p id="quh1hu_14">Votre mission : mettre en place un premier pipeline CI avec GitHub Actions pour que les tests soient automatiquement lanc&eacute;s &agrave; chaque push et &agrave; chaque pull request.</p></section><section class="chapter"><h3 id="objectifs-du-tp" data-toc="objectifs-du-tp">Objectifs du TP</h3><ol class="list _decimal" id="quh1hu_15" type="1"><li class="list__item" id="quh1hu_16"><p id="quh1hu_20">Cr&eacute;er un d&eacute;p&ocirc;t GitHub et y configurer un workflow fonctionnel</p></li><li class="list__item" id="quh1hu_17"><p id="quh1hu_21">Observer l'ex&eacute;cution du workflow dans l'interface GitHub Actions</p></li><li class="list__item" id="quh1hu_18"><p id="quh1hu_22">Diagnostiquer et corriger une erreur de pipeline</p></li><li class="list__item" id="quh1hu_19"><p id="quh1hu_23">Enrichir progressivement le workflow en suivant la d&eacute;marche it&eacute;rative</p></li></ol></section><section class="chapter"><h3 id="dur-e-estim-e" data-toc="dur-e-estim-e">Dur&eacute;e estim&eacute;e</h3><p id="quh1hu_24">2 heures</p></section><section class="chapter"><h3 id="pr-requis-techniques" data-toc="pr-requis-techniques">Pr&eacute;requis techniques</h3><ul class="list _bullet" id="quh1hu_25"><li class="list__item" id="quh1hu_26"><p id="quh1hu_30">Un compte GitHub actif</p></li><li class="list__item" id="quh1hu_27"><p id="quh1hu_31">Git install&eacute; sur votre machine</p></li><li class="list__item" id="quh1hu_28"><p id="quh1hu_32">Node.js 20 install&eacute; localement (pour tester avant de pousser)</p></li><li class="list__item" id="quh1hu_29"><p id="quh1hu_33">Un &eacute;diteur de code avec support YAML (VS Code recommand&eacute;)</p></li></ul></section></section><section class="chapter"><h2 id="tape-1-pr-parer-le-projet" data-toc="tape-1-pr-parer-le-projet">&Eacute;tape 1 : Pr&eacute;parer le projet</h2><section class="chapter"><h3 id="1-1-cr-er-le-d-p-t-github" data-toc="1-1-cr-er-le-d-p-t-github">1.1 Cr&eacute;er le d&eacute;p&ocirc;t GitHub</h3><p id="quh1hu_37">Rendez-vous sur GitHub et cr&eacute;ez un nouveau d&eacute;p&ocirc;t public nomm&eacute; <code class="code" id="quh1hu_40">tp-github-actions</code>. Initialisez-le avec un README.</p><p id="quh1hu_38">Clonez le d&eacute;p&ocirc;t en local :</p><div class="code-block" data-lang="bash">
+git clone https://github.com/VOTRE-NOM/tp-github-actions
+cd tp-github-actions
+</div></section><section class="chapter"><h3 id="1-2-initialiser-le-projet-node-js" data-toc="1-2-initialiser-le-projet-node-js">1.2 Initialiser le projet Node.js</h3><p id="quh1hu_41">Cr&eacute;ez le projet avec la structure suivante :</p><div class="code-block" data-lang="bash">
+npm init -y
+npm install express
+npm install --save-dev jest eslint prettier
+</div><p id="quh1hu_43">Cr&eacute;ez le fichier <code class="code" id="quh1hu_53">src/calculator.js</code>:</p><div class="code-block" data-lang="javascript">
+// Fonctions utilitaires de calcul
+function add(a, b) {
+  return a + b;
+}
+
+function subtract(a, b) {
+  return a - b;
+}
+
+function multiply(a, b) {
+  return a * b;
+}
+
+function divide(a, b) {
+  if (b === 0) {
+    throw new Error(&quot;Division by zero&quot;);
+  }
+  return a / b;
+}
+
+module.exports = {
+  add,
+  subtract,
+  multiply,
+  divide,
+};
+</div><p id="quh1hu_45">Cr&eacute;ez le fichier <code class="code" id="quh1hu_54">tests/calculator.test.js</code>:</p><div class="code-block" data-lang="javascript">
+const {
+  add,
+  subtract,
+  multiply,
+  divide,
+} = require(&quot;../src/calculator&quot;);
+
+describe(&quot;Calculator&quot;, () =&gt; {
+  test(&quot;adds two numbers&quot;, () =&gt; {
+    expect(add(2, 3)).toBe(5);
+  });
+
+  test(&quot;subtracts two numbers&quot;, () =&gt; {
+    expect(subtract(5, 3)).toBe(2);
+  });
+
+  test(&quot;multiplies two numbers&quot;, () =&gt; {
+    expect(multiply(4, 3)).toBe(12);
+  });
+
+  test(&quot;divides two numbers&quot;, () =&gt; {
+    expect(divide(10, 2)).toBe(5);
+  });
+
+  test(&quot;throws on division by zero&quot;, () =&gt; {
+    expect(() =&gt; divide(10, 0)).toThrow(
+      &quot;Division by zero&quot;
+    );
+  });
+});
+</div><p id="quh1hu_47">Ajoutez les scripts dans <code class="code" id="quh1hu_55">package.json</code>:</p><div class="code-block" data-lang="json">
+{
+  &quot;scripts&quot;: {
+    &quot;test&quot;: &quot;jest&quot;,
+    &quot;lint&quot;: &quot;eslint .&quot;,
+    &quot;format:check&quot;: &quot;prettier --check .&quot;
+  }
+}
+</div><p id="quh1hu_49">Cr&eacute;ez un fichier <code class="code" id="quh1hu_56">.eslintrc.json</code> minimal :</p><div class="code-block" data-lang="json">
+{
+  &quot;env&quot;: {
+    &quot;node&quot;: true,
+    &quot;jest&quot;: true,
+    &quot;es2021&quot;: true
+  },
+  &quot;extends&quot;: &quot;eslint:recommended&quot;
+}
+</div><p id="quh1hu_51">Cr&eacute;ez un fichier <code class="code" id="quh1hu_57">.prettierrc</code>:</p><div class="code-block" data-lang="json">
+{
+  &quot;semi&quot;: true,
+  &quot;singleQuote&quot;: false,
+  &quot;tabWidth&quot;: 2,
+  &quot;trailingComma&quot;: &quot;es5&quot;
+}
+</div></section><section class="chapter"><h3 id="1-3-v-rifier-en-local" data-toc="1-3-v-rifier-en-local">1.3 V&eacute;rifier en local</h3><p id="quh1hu_58">Avant de configurer la CI, v&eacute;rifiez que tout fonctionne localement :</p><div class="code-block" data-lang="bash">
+npm test
+npm run lint
+npm run format:check
+</div><p id="quh1hu_60">Les cinq tests doivent passer. Corrigez les &eacute;ventuels probl&egrave;mes avant de continuer.</p><p id="quh1hu_61">Poussez le projet sur GitHub :</p><div class="code-block" data-lang="bash">
+git add .
+git commit -m &quot;feat: initialiser le projet todo API&quot;
+git push origin main
+</div></section></section><section class="chapter"><h2 id="tape-2-cr-er-le-premier-workflow" data-toc="tape-2-cr-er-le-premier-workflow">&Eacute;tape 2 : Cr&eacute;er le premier workflow</h2><section class="chapter"><h3 id="2-1-commencer-par-le-minimum-vital" data-toc="2-1-commencer-par-le-minimum-vital">2.1 Commencer par le minimum vital</h3><p id="quh1hu_66">En suivant la d&eacute;marche it&eacute;rative, cr&eacute;ez d'abord un workflow qui ne fait qu'afficher un message.</p><p id="quh1hu_67">Cr&eacute;ez le fichier <code class="code" id="quh1hu_70">.github/workflows/ci.yml</code>:</p><div class="code-block" data-lang="yaml">
+name: CI
+
+on: push
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier le runner
+        run: echo &quot;Le runner fonctionne !&quot;
+</div><p id="quh1hu_69">Poussez et v&eacute;rifiez dans l'onglet Actions que le workflow s'ex&eacute;cute avec succ&egrave;s.</p></section><section class="chapter"><h3 id="2-2-ajouter-le-checkout-et-l-installation" data-toc="2-2-ajouter-le-checkout-et-l-installation">2.2 Ajouter le checkout et l'installation</h3><p id="quh1hu_71">Une fois le premier run valid&eacute;, enrichissez le workflow :</p><div class="code-block" data-lang="yaml">
+name: CI
+
+on: push
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v6
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Lancer les tests
+        run: npm test
+</div><p id="quh1hu_73">Poussez et v&eacute;rifiez que les 5 tests passent dans les logs.</p></section><section class="chapter"><h3 id="2-3-ajouter-le-lint-et-le-formatage" data-toc="2-3-ajouter-le-lint-et-le-formatage">2.3 Ajouter le lint et le formatage</h3><p id="quh1hu_74">Compl&eacute;tez le pipeline avec les v&eacute;rifications de qualit&eacute; :</p><div class="code-block" data-lang="yaml">
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality:
+    name: Qualité du code
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v6
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Vérifier le style (ESLint)
+        run: npm run lint
+
+      - name: Vérifier le formatage (Prettier)
+        run: npm run format:check
+
+      - name: Lancer les tests
+        run: npm test
+</div><p id="quh1hu_76">Remarquez les changements :</p><ul class="list _bullet" id="quh1hu_77"><li class="list__item" id="quh1hu_79"><p id="quh1hu_83">Le d&eacute;clencheur cible maintenant <code class="code" id="quh1hu_84">main</code> sp&eacute;cifiquement</p></li><li class="list__item" id="quh1hu_80"><p id="quh1hu_85">Les pull requests sont aussi couvertes</p></li><li class="list__item" id="quh1hu_81"><p id="quh1hu_86">Le job a un <code class="code" id="quh1hu_87">name</code> descriptif</p></li><li class="list__item" id="quh1hu_82"><p id="quh1hu_88">Le lint et le formatage passent avant les tests</p></li></ul><p id="quh1hu_78">Poussez sur <code class="code" id="quh1hu_89">main</code> et v&eacute;rifiez l'ex&eacute;cution compl&egrave;te.</p></section></section><section class="chapter"><h2 id="tape-3-provoquer-et-diagnostiquer-une-erreur" data-toc="tape-3-provoquer-et-diagnostiquer-une-erreur">&Eacute;tape 3 : Provoquer et diagnostiquer une erreur</h2><section class="chapter"><h3 id="3-1-introduire-un-bug-volontaire" data-toc="3-1-introduire-un-bug-volontaire">3.1 Introduire un bug volontaire</h3><p id="quh1hu_93">Cr&eacute;ez une nouvelle branche :</p><div class="code-block" data-lang="bash">
+git checkout -b feature/bug-volontaire
+</div><p id="quh1hu_95">Modifiez <code class="code" id="quh1hu_99">src/calculator.js</code> en introduisant un bug dans la fonction <code class="code" id="quh1hu_100">add</code>:</p><div class="code-block" data-lang="javascript">
+function add(a, b) {
+  return a - b;  // Bug volontaire : - au lieu de +
+}
+</div><p id="quh1hu_97">Poussez la branche et ouvrez une pull request vers <code class="code" id="quh1hu_101">main</code>:</p><div class="code-block" data-lang="bash">
+git add .
+git commit -m &quot;feat: modifier la calculatrice&quot;
+git push origin feature/bug-volontaire
+</div></section><section class="chapter"><h3 id="3-2-observer-l-chec-dans-l-interface" data-toc="3-2-observer-l-chec-dans-l-interface">3.2 Observer l'&eacute;chec dans l'interface</h3><p id="quh1hu_102">Rendez-vous sur votre pull request. Le workflow CI va se d&eacute;clencher automatiquement. Observez :</p><ol class="list _decimal" id="quh1hu_103" type="1"><li class="list__item" id="quh1hu_105"><p id="quh1hu_109">Le statut de la PR affiche un indicateur rouge</p></li><li class="list__item" id="quh1hu_106"><p id="quh1hu_110">L'onglet Actions montre l'ex&eacute;cution en &eacute;chec</p></li><li class="list__item" id="quh1hu_107"><p id="quh1hu_111">Cliquez sur le d&eacute;tail du job pour identifier quel step &eacute;choue</p></li><li class="list__item" id="quh1hu_108"><p id="quh1hu_112">Lisez les logs du step &quot;Lancer les tests&quot; pour trouver l'assertion en erreur</p></li></ol><p id="quh1hu_104">Notez le message d'erreur exact et le test qui &eacute;choue.</p></section><section class="chapter"><h3 id="3-3-corriger-et-relancer" data-toc="3-3-corriger-et-relancer">3.3 Corriger et relancer</h3><p id="quh1hu_113">Corrigez le bug dans <code class="code" id="quh1hu_116">src/calculator.js</code> (remettez <code class="code" id="quh1hu_117">+</code> &agrave; la place de <code class="code" id="quh1hu_118">-</code>), poussez la correction :</p><div class="code-block" data-lang="bash">
+git add .
+git commit -m &quot;fix: corriger la fonction add&quot;
+git push origin feature/bug-volontaire
+</div><p id="quh1hu_115">Observez que le workflow se relance automatiquement sur la PR. Cette fois, tous les steps doivent &ecirc;tre verts.</p></section></section><section class="chapter"><h2 id="tape-4-enrichir-le-pipeline" data-toc="tape-4-enrichir-le-pipeline">&Eacute;tape 4 : Enrichir le pipeline</h2><section class="chapter"><h3 id="4-1-ajouter-un-r-sum-de-job" data-toc="4-1-ajouter-un-r-sum-de-job">4.1 Ajouter un r&eacute;sum&eacute; de job</h3><p id="quh1hu_121">Ajoutez un step qui &eacute;crit un r&eacute;sum&eacute; visible dans l'interface GitHub :</p><div class="code-block" data-lang="yaml">
+      - name: Résumé du pipeline
+        if: always()
+        run: |
+          echo &quot;## Résultats CI&quot; &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+          echo &quot;&quot; &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+          echo &quot;- Branche : ${{ github.ref_name }}&quot; \
+            &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+          echo &quot;- Commit : ${{ github.sha }}&quot; \
+            &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+          echo &quot;- Auteur : ${{ github.actor }}&quot; \
+            &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+</div><p id="quh1hu_123">Le <code class="code" id="quh1hu_125">if: always()</code> garantit que ce step s'ex&eacute;cute m&ecirc;me si un step pr&eacute;c&eacute;dent a &eacute;chou&eacute;.</p><p id="quh1hu_124">Poussez et v&eacute;rifiez que le r&eacute;sum&eacute; appara&icirc;t dans la page de d&eacute;tail de l'ex&eacute;cution.</p></section><section class="chapter"><h3 id="4-2-s-parer-en-deux-jobs" data-toc="4-2-s-parer-en-deux-jobs">4.2 S&eacute;parer en deux jobs</h3><p id="quh1hu_126">Pour aller plus loin, refactorisez le workflow en deux jobs :</p><div class="code-block" data-lang="yaml">
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    name: Lint et formatage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+
+      - run: npm ci
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Prettier
+        run: npm run format:check
+
+  test:
+    name: Tests unitaires
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+
+      - run: npm ci
+
+      - name: Jest
+        run: npm test
+</div><p id="quh1hu_128">Poussez et observez dans l'interface que les deux jobs apparaissent s&eacute;par&eacute;ment avec une relation de d&eacute;pendance visuelle.</p></section></section><section class="chapter"><div class="collapse"><div class="collapse__title"><h2 id="correction-du-tp" data-toc="correction-du-tp">Correction du TP</h2></div><div class="collapse__content"><p id="quh1hu_129">Ce TP est guid&eacute; pas &agrave; pas, la correction principale porte sur les points de v&eacute;rification &agrave; chaque &eacute;tape.</p><p id="quh1hu_130"><span class="control" id="quh1hu_143">&Eacute;tape 1 : v&eacute;rifications attendues</span></p><ul class="list _bullet" id="quh1hu_131"><li class="list__item" id="quh1hu_144"><p id="quh1hu_148"><code class="code" id="quh1hu_149">npm test</code> affiche 5 tests passants</p></li><li class="list__item" id="quh1hu_145"><p id="quh1hu_150"><code class="code" id="quh1hu_151">npm run lint</code> ne retourne aucune erreur</p></li><li class="list__item" id="quh1hu_146"><p id="quh1hu_152"><code class="code" id="quh1hu_153">npm run format:check</code> ne signale aucune diff&eacute;rence</p></li><li class="list__item" id="quh1hu_147"><p id="quh1hu_154">Le projet est pouss&eacute; sur GitHub avec tous les fichiers</p></li></ul><p id="quh1hu_132"><span class="control" id="quh1hu_155">&Eacute;tape 2 : v&eacute;rifications dans l'interface</span></p><ul class="list _bullet" id="quh1hu_133"><li class="list__item" id="quh1hu_156"><p id="quh1hu_160">Le workflow &quot;CI&quot; appara&icirc;t dans l'onglet Actions</p></li><li class="list__item" id="quh1hu_157"><p id="quh1hu_161">Le premier run (echo) est vert</p></li><li class="list__item" id="quh1hu_158"><p id="quh1hu_162">Le deuxi&egrave;me run (avec tests) montre les 5 tests dans les logs</p></li><li class="list__item" id="quh1hu_159"><p id="quh1hu_163">Le troisi&egrave;me run (complet) montre lint + format + tests</p></li></ul><p id="quh1hu_134"><span class="control" id="quh1hu_164">&Eacute;tape 3 : diagnostic de l'erreur</span></p><p id="quh1hu_135">Le log du step &quot;Lancer les tests&quot; doit afficher quelque chose comme :</p><div class="code-block" data-lang="none">
+FAIL  tests/calculator.test.js
+  Calculator
+    ✕ adds two numbers
+    ✓ subtracts two numbers
+    ✓ multiplies two numbers
+    ✓ divides two numbers
+    ✓ throws on division by zero
+
+  ● Calculator &gt; adds two numbers
+
+    expect(received).toBe(expected)
+
+    Expected: 5
+    Received: -1
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 4 passed, 5 total
+</div><p id="quh1hu_137">Le test <code class="code" id="quh1hu_165">adds two numbers</code> &eacute;choue car <code class="code" id="quh1hu_166">add(2, 3)</code> retourne <code class="code" id="quh1hu_167">-1</code> (2 - 3) au lieu de <code class="code" id="quh1hu_168">5</code> (2 + 3). Le probl&egrave;me est dans <code class="code" id="quh1hu_169">src/calculator.js</code>, ligne o&ugrave; <code class="code" id="quh1hu_170">+</code> a &eacute;t&eacute; remplac&eacute; par <code class="code" id="quh1hu_171">-</code>.</p><p id="quh1hu_138"><span class="control" id="quh1hu_172">&Eacute;tape 4 : workflow final avec deux jobs</span></p><p id="quh1hu_139">Le workflow complet doit afficher deux jobs dans l'interface : &quot;Lint et formatage&quot; et &quot;Tests unitaires&quot;, avec une fl&egrave;che de d&eacute;pendance du premier vers le second.</p><p id="quh1hu_140">Le r&eacute;sum&eacute; (<code class="code" id="quh1hu_173">GITHUB_STEP_SUMMARY</code>) est visible en cliquant sur un job puis en faisant d&eacute;filer vers le bas de la page de d&eacute;tail de l'ex&eacute;cution.</p><p id="quh1hu_141">Points de vigilance :</p><ul class="list _bullet" id="quh1hu_142"><li class="list__item" id="quh1hu_174"><p id="quh1hu_177">Les deux jobs installent Node.js et les d&eacute;pendances s&eacute;par&eacute;ment (c'est normal, chaque job a son propre runner)</p></li><li class="list__item" id="quh1hu_175"><p id="quh1hu_178">Le mot-cl&eacute; <code class="code" id="quh1hu_179">needs: lint</code> dans le job <code class="code" id="quh1hu_180">test</code> cr&eacute;e la d&eacute;pendance s&eacute;quentielle</p></li><li class="list__item" id="quh1hu_176"><p id="quh1hu_181">Le d&eacute;clencheur filtre sur la branche <code class="code" id="quh1hu_182">main</code> pour le push et les pull requests</p></li></ul></div></div></section><div class="last-modified">18 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-02-04.html" class="navigation-links__prev">L'interface GitHub Actions et bonnes pratiques</a><a href="module-02-99-conclusion.html" class="navigation-links__next">Conclusion</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

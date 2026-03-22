@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE rules SYSTEM "https://resources.jetbrains.com/writerside/1.0/redirection-rules.dtd">
+<rules>
+    <!-- format is as follows
+    <rule id="<unique id>">
+        <accepts>page.html</accepts>
+    </rule>
+    -->
+    <rule id="5b2804d8">
+        <description>Created after removal of "Etape 1 - Dockerisation pour la production" from CI/CD avec Github
+            Actions
+        </description>
+        <accepts>Etape-1-Dockerisation-pour-la-production.html</accepts>
+    </rule>
+</rules>

@@ -1,0 +1,193 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-03-22T17:12:24.272058"><title>Structure d'un fichier workflow | CI/CD avec Github Actions</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"l-emplacement-obligatoire","level":0,"title":"L\u0027emplacement obligatoire","anchor":"#l-emplacement-obligatoire"},{"id":"anatomie-d-un-workflow-minimal","level":0,"title":"Anatomie d\u0027un workflow minimal","anchor":"#anatomie-d-un-workflow-minimal"},{"id":"commandes-simples-et-commandes-multilignes","level":0,"title":"Commandes simples et commandes multilignes","anchor":"#commandes-simples-et-commandes-multilignes"},{"id":"utiliser-des-actions-existantes-avec-uses","level":0,"title":"Utiliser des actions existantes avec uses","anchor":"#utiliser-des-actions-existantes-avec-uses"},{"id":"nommage-et-organisation-des-workflows","level":0,"title":"Nommage et organisation des workflows","anchor":"#nommage-et-organisation-des-workflows"},{"id":"exercice-final","level":0,"title":"Exercice final","anchor":"#exercice-final"},{"id":"conclusion-de-la-partie","level":0,"title":"Conclusion de la partie","anchor":"#conclusion-de-la-partie"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Structure d'un fichier workflow | CI/CD avec Github Actions"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="CI/CD avec Github Actions Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-02-03.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Structure d'un fichier workflow | CI/CD avec Github Actions"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-02-03.html#webpage",
+    "url": "writerside-documentation/module-02-03.html",
+    "name": "Structure d'un fichier workflow | CI/CD avec Github Actions",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "CI/CD avec Github Actions Help"
+}</script><!-- End Schema.org --></head><body data-id="module-02-03" data-main-title="Structure d'un fichier workflow" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-02-00.md|Module 2 :  Premiers pas avec GitHub Actions"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>CI/CD avec Github Actions  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-02-03" id="module-02-03.md">Structure d'un fichier workflow</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><p id="-g1iuph_11">Vous connaissez les concepts, il est temps de passer au concret. Un fichier workflow, c'est du YAML. Pas du JavaScript, pas du Python, pas du Java : du YAML. Ce format de configuration est &agrave; la fois puissant et impitoyable. Une indentation mal plac&eacute;e, et tout s'effondre.</p><p id="-g1iuph_12">Pensez au YAML comme &agrave; une recette de cuisine tr&egrave;s stricte. Si la recette dit &quot;2 cuill&egrave;res &agrave; soupe&quot;, vous ne pouvez pas mettre &quot;2 cuill&egrave;res &agrave; caf&eacute;&quot; en esp&eacute;rant que &ccedil;a passe. La structure doit &ecirc;tre exacte. Mais une fois que vous ma&icirc;trisez les r&egrave;gles, &eacute;crire un workflow devient aussi naturel que r&eacute;diger une liste de courses.</p></section><section class="chapter"><h2 id="l-emplacement-obligatoire" data-toc="l-emplacement-obligatoire">L'emplacement obligatoire</h2><p id="-g1iuph_13">O&ugrave; ranger vos valises quand vous arrivez &agrave; l'h&ocirc;tel ? Dans la chambre, pas dans le hall. Pour GitHub Actions, c'est pareil : les fichiers workflow doivent se trouver dans un endroit pr&eacute;cis, sinon GitHub ne les voit tout simplement pas.</p><p id="-g1iuph_14">Cet endroit, c'est le r&eacute;pertoire <code class="code" id="-g1iuph_19">.github/workflows/</code> &agrave; la racine de votre d&eacute;p&ocirc;t. Le point devant <code class="code" id="-g1iuph_20">github</code> n'est pas une coquille : c'est un r&eacute;pertoire cach&eacute;, une convention Unix.</p><div class="code-block" data-lang="none">
+mon-projet/
+  .github/
+    workflows/
+      ci.yml
+      deploy.yml
+  src/
+    index.js
+  package.json
+</div><p id="-g1iuph_16">Quelques r&egrave;gles &agrave; retenir :</p><ul class="list _bullet" id="-g1iuph_17"><li class="list__item" id="-g1iuph_21"><p id="-g1iuph_25">L'extension doit &ecirc;tre <code class="code" id="-g1iuph_26">.yml</code> ou <code class="code" id="-g1iuph_27">.yaml</code> (les deux fonctionnent)</p></li><li class="list__item" id="-g1iuph_22"><p id="-g1iuph_28">Le nom du fichier est libre, mais choisissez quelque chose d'explicite : <code class="code" id="-g1iuph_29">ci.yml</code>, <code class="code" id="-g1iuph_30">deploy.yml</code>, <code class="code" id="-g1iuph_31">nightly-tests.yml</code></p></li><li class="list__item" id="-g1iuph_23"><p id="-g1iuph_32">Vous pouvez avoir autant de fichiers workflow que n&eacute;cessaire</p></li><li class="list__item" id="-g1iuph_24"><p id="-g1iuph_33">Chaque fichier d&eacute;finit un workflow ind&eacute;pendant</p></li></ul><section class="chapter"><h3 id="exemple-pratique-emplacement" data-toc="exemple-pratique-emplacement">Exemple pratique</h3><p id="-g1iuph_34">Cr&eacute;ez la structure suivante dans un nouveau d&eacute;p&ocirc;t :</p><div class="code-block" data-lang="none">
+mkdir -p .github/workflows
+touch .github/workflows/hello.yml
+</div><p id="-g1iuph_36">Si vous oubliez le <code class="code" id="-g1iuph_37">s</code> &agrave; <code class="code" id="-g1iuph_38">workflows</code> ou si vous placez le fichier au mauvais endroit, GitHub l'ignore silencieusement. C'est une source d'erreur fr&eacute;quente chez les d&eacute;butants.</p></section></section><section class="chapter"><h2 id="anatomie-d-un-workflow-minimal" data-toc="anatomie-d-un-workflow-minimal">Anatomie d'un workflow minimal</h2><p id="-g1iuph_39">Comment fonctionne un distributeur automatique ? Vous ins&eacute;rez une pi&egrave;ce (l'&eacute;v&eacute;nement), la machine s&eacute;lectionne le produit (le job) et effectue les op&eacute;rations n&eacute;cessaires pour le livrer (les steps). Un workflow minimal fonctionne sur le m&ecirc;me principe : un d&eacute;clencheur, un job, des &eacute;tapes.</p><p id="-g1iuph_40">Voici le workflow le plus simple qui puisse exister :</p><div class="code-block" data-lang="yaml">
+name: Mon premier workflow
+
+on: push
+
+jobs:
+  saluer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dire bonjour
+        run: echo &quot;Hello, GitHub Actions !&quot;
+</div><p id="-g1iuph_42">D&eacute;composons chaque ligne.</p><p id="-g1iuph_43"><span class="control" id="-g1iuph_61"><code class="code" id="-g1iuph_62">name: Mon premier workflow</code></span></p><p id="-g1iuph_44">Le nom du workflow. Il appara&icirc;t dans l'onglet Actions de votre d&eacute;p&ocirc;t. Si vous l'omettez, GitHub utilise le chemin du fichier comme nom. Pr&eacute;f&eacute;rez toujours un nom explicite.</p><p id="-g1iuph_45"><span class="control" id="-g1iuph_63"><code class="code" id="-g1iuph_64">on: push</code></span></p><p id="-g1iuph_46">Le d&eacute;clencheur. Ici, le workflow s'ex&eacute;cute &agrave; chaque <code class="code" id="-g1iuph_65">push</code> sur n'importe quelle branche. Nous verrons dans le module suivant comment filtrer les d&eacute;clencheurs pour cibler des branches ou des chemins sp&eacute;cifiques.</p><p id="-g1iuph_47"><span class="control" id="-g1iuph_66"><code class="code" id="-g1iuph_67">jobs:</code></span></p><p id="-g1iuph_48">Le bloc qui contient tous les jobs du workflow. C'est un dictionnaire YAML : chaque cl&eacute; est l'identifiant du job.</p><p id="-g1iuph_49"><span class="control" id="-g1iuph_68"><code class="code" id="-g1iuph_69">saluer:</code></span></p><p id="-g1iuph_50">L'identifiant du job. C'est un nom technique (pas d'espaces, pas de caract&egrave;res sp&eacute;ciaux). Il sert de r&eacute;f&eacute;rence interne, notamment pour les d&eacute;pendances entre jobs avec <code class="code" id="-g1iuph_70">needs</code>.</p><p id="-g1iuph_51"><span class="control" id="-g1iuph_71"><code class="code" id="-g1iuph_72">runs-on: ubuntu-latest</code></span></p><p id="-g1iuph_52">Le runner sur lequel le job s'ex&eacute;cute. <code class="code" id="-g1iuph_73">ubuntu-latest</code> est le choix par d&eacute;faut pour la grande majorit&eacute; des projets.</p><p id="-g1iuph_53"><span class="control" id="-g1iuph_74"><code class="code" id="-g1iuph_75">steps:</code></span></p><p id="-g1iuph_54">La liste des &eacute;tapes du job, ex&eacute;cut&eacute;es dans l'ordre.</p><p id="-g1iuph_55"><span class="control" id="-g1iuph_76"><code class="code" id="-g1iuph_77">- name: Dire bonjour</code></span></p><p id="-g1iuph_56">Le nom humain de l'&eacute;tape, affich&eacute; dans les logs.</p><p id="-g1iuph_57"><span class="control" id="-g1iuph_78"><code class="code" id="-g1iuph_79">run: echo &quot;Hello, GitHub Actions !&quot;</code></span></p><p id="-g1iuph_58">La commande shell &agrave; ex&eacute;cuter. Ici, un simple <code class="code" id="-g1iuph_80">echo</code>.</p><section class="chapter"><h3 id="le-pi-ge-de-l-indentation-yaml" data-toc="le-pi-ge-de-l-indentation-yaml">Le pi&egrave;ge de l'indentation YAML</h3><p id="-g1iuph_81">YAML utilise les espaces (jamais les tabulations) pour exprimer la hi&eacute;rarchie. Chaque niveau d'imbrication ajoute deux espaces. Une erreur d'indentation produit une erreur de parsing, et le workflow ne d&eacute;marre m&ecirc;me pas.</p><div class="code-block" data-lang="yaml">
+# CORRECT
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test
+        run: echo &quot;OK&quot;
+
+# INCORRECT - indentation incohérente
+jobs:
+  build:
+   runs-on: ubuntu-latest   # 3 espaces au lieu de 4
+    steps:
+      - name: Test
+        run: echo &quot;OK&quot;
+</div><aside class="prompt" data-type="tip" data-title="" id="-g1iuph_83"><p id="-g1iuph_84">Configurez votre &eacute;diteur de code pour afficher les espaces et utiliser 2 espaces par niveau d'indentation dans les fichiers YAML. VS Code propose l'extension &quot;YAML&quot; de Red Hat qui valide la syntaxe en temps r&eacute;el.</p></aside></section><section class="chapter"><h3 id="exercice-1" data-toc="exercice-1">Exercice 1</h3><p id="-g1iuph_85">&Eacute;crivez un workflow minimal qui :</p><ul class="list _bullet" id="-g1iuph_86"><li class="list__item" id="-g1iuph_88"><p id="-g1iuph_92">Se nomme &quot;V&eacute;rification rapide&quot;</p></li><li class="list__item" id="-g1iuph_89"><p id="-g1iuph_93">Se d&eacute;clenche sur chaque push</p></li><li class="list__item" id="-g1iuph_90"><p id="-g1iuph_94">Contient un job nomm&eacute; <code class="code" id="-g1iuph_95">check</code> qui tourne sur <code class="code" id="-g1iuph_96">ubuntu-latest</code></p></li><li class="list__item" id="-g1iuph_91"><p id="-g1iuph_97">Ce job contient deux steps :</p><ol class="list _decimal" id="-g1iuph_98" type="1"><li class="list__item" id="-g1iuph_99"><p id="-g1iuph_101">Afficher la date avec la commande <code class="code" id="-g1iuph_102">date</code></p></li><li class="list__item" id="-g1iuph_100"><p id="-g1iuph_103">Afficher &quot;Pipeline OK&quot; avec <code class="code" id="-g1iuph_104">echo</code></p></li></ol></li></ul><section class="chapter"><div class="collapse"><div class="collapse__title"><h4 id="correction-exercice-1" data-toc="correction-exercice-1">Correction exercice 1</h4></div><div class="collapse__content"><div class="code-block" data-lang="yaml">
+name: Vérification rapide
+
+on: push
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Afficher la date
+        run: date
+
+      - name: Confirmer le pipeline
+        run: echo &quot;Pipeline OK&quot;
+</div><p id="-g1iuph_106">Points importants :</p><ol class="list _decimal" id="-g1iuph_107" type="1"><li class="list__item" id="-g1iuph_108"><p id="-g1iuph_112">Le <code class="code" id="-g1iuph_113">name</code> du workflow appara&icirc;t dans l'onglet Actions</p></li><li class="list__item" id="-g1iuph_109"><p id="-g1iuph_114">L'identifiant <code class="code" id="-g1iuph_115">check</code> n'a pas de majuscules ni d'espaces</p></li><li class="list__item" id="-g1iuph_110"><p id="-g1iuph_116">Chaque step a un <code class="code" id="-g1iuph_117">name</code> descriptif pour faciliter la lecture des logs</p></li><li class="list__item" id="-g1iuph_111"><p id="-g1iuph_118">L'indentation est rigoureusement de 2 espaces par niveau</p></li></ol></div></div></section></section></section><section class="chapter"><h2 id="commandes-simples-et-commandes-multilignes" data-toc="commandes-simples-et-commandes-multilignes">Commandes simples et commandes multilignes</h2><p id="-g1iuph_119">Un step avec <code class="code" id="-g1iuph_123">run</code> ex&eacute;cute une commande shell. Mais que faire quand vous devez ex&eacute;cuter plusieurs commandes &agrave; la suite ?</p><p id="-g1iuph_120">En cuisine, certaines recettes demandent &quot;m&eacute;langez, puis laissez reposer, puis enfournez&quot; en une seule instruction. En YAML, le caract&egrave;re <code class="code" id="-g1iuph_124">|</code> (pipe) permet d'&eacute;crire plusieurs commandes sur des lignes s&eacute;par&eacute;es. C'est l'&eacute;quivalent d'un script bash inline.</p><div class="code-block" data-lang="yaml">
+steps:
+  - name: Une seule commande
+    run: echo &quot;Simple&quot;
+
+  - name: Plusieurs commandes
+    run: |
+      echo &quot;Étape 1 : installation&quot;
+      npm ci
+      echo &quot;Étape 2 : vérification&quot;
+      npm run lint
+      echo &quot;Terminé&quot;
+</div><aside class="prompt" data-type="warning" data-title="" id="-g1iuph_122"><p id="-g1iuph_125">Attention : si une commande &eacute;choue (code de retour non nul), les commandes suivantes ne s'ex&eacute;cutent pas et le step est marqu&eacute; en erreur. C'est le comportement par d&eacute;faut, et c'est g&eacute;n&eacute;ralement ce que l'on souhaite.</p></aside></section><section class="chapter"><h2 id="utiliser-des-actions-existantes-avec-uses" data-toc="utiliser-des-actions-existantes-avec-uses">Utiliser des actions existantes avec <code class="code" id="-g1iuph_139">uses</code></h2><p id="-g1iuph_127">Vous n'avez pas besoin de tout r&eacute;inventer. La Marketplace GitHub contient des milliers d'actions pr&ecirc;tes &agrave; l'emploi. L'action la plus utilis&eacute;e de tout l'&eacute;cosyst&egrave;me est <code class="code" id="-g1iuph_140">actions/checkout</code>: elle clone votre d&eacute;p&ocirc;t sur le runner.</p><p id="-g1iuph_128">Pourquoi est-ce n&eacute;cessaire ? Parce que le runner est une machine vierge. Quand un job d&eacute;marre, le runner ne contient pas votre code. Il faut explicitement le r&eacute;cup&eacute;rer.</p><div class="code-block" data-lang="yaml">
+steps:
+  - name: Récupérer le code source
+    uses: actions/checkout@v6
+
+  - name: Lister les fichiers
+    run: ls -la
+</div><p id="-g1iuph_130">Sans le <code class="code" id="-g1iuph_141">checkout</code>, la commande <code class="code" id="-g1iuph_142">ls -la</code> afficherait un r&eacute;pertoire vide (ou presque).</p><p id="-g1iuph_131">La syntaxe <code class="code" id="-g1iuph_143">uses</code> suit le format <code class="code" id="-g1iuph_144">propri&eacute;taire/action@version</code>:</p><ul class="list _bullet" id="-g1iuph_132"><li class="list__item" id="-g1iuph_145"><p id="-g1iuph_148"><code class="code" id="-g1iuph_149">actions/checkout@v6</code>: action officielle GitHub, version 4</p></li><li class="list__item" id="-g1iuph_146"><p id="-g1iuph_150"><code class="code" id="-g1iuph_151">actions/setup-node@v6</code>: installe Node.js sur le runner</p></li><li class="list__item" id="-g1iuph_147"><p id="-g1iuph_152"><code class="code" id="-g1iuph_153">docker/login-action@v4</code>: authentification Docker</p></li></ul><p id="-g1iuph_133">Le <code class="code" id="-g1iuph_154">@v4</code> r&eacute;f&eacute;rence un tag Git. C'est un compromis entre stabilit&eacute; (on ne prend pas n'importe quelle version) et simplicit&eacute; (on ne copie pas le hash complet du commit).</p><p id="-g1iuph_134">Certaines actions acceptent des param&egrave;tres via le mot-cl&eacute; <code class="code" id="-g1iuph_155">with</code>:</p><div class="code-block" data-lang="yaml">
+steps:
+  - uses: actions/checkout@v6
+
+  - uses: actions/setup-node@v6
+    with:
+      node-version: '20'
+</div><p id="-g1iuph_136">Ici, <code class="code" id="-g1iuph_156">node-version: '20'</code> indique &agrave; l'action quelle version de Node.js installer.</p><section class="chapter"><h3 id="exemple-pratique-actions" data-toc="exemple-pratique-actions">Exemple pratique</h3><p id="-g1iuph_157">Voici un workflow r&eacute;aliste pour un projet Node.js qui combine commandes shell et actions :</p><div class="code-block" data-lang="yaml">
+name: CI Node.js
+
+on: push
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v6
+
+      - name: Installer Node.js 20
+        uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Vérifier le formatage
+        run: npx prettier --check .
+
+      - name: Lancer les tests
+        run: npm test
+</div><p id="-g1iuph_159">Remarquez l'alternance entre <code class="code" id="-g1iuph_160">uses</code> (actions) et <code class="code" id="-g1iuph_161">run</code> (commandes shell). Les deux premiers steps utilisent des actions pour pr&eacute;parer l'environnement. Les trois suivants ex&eacute;cutent des commandes sur le code r&eacute;cup&eacute;r&eacute;.</p></section><section class="chapter"><h3 id="exercice-2" data-toc="exercice-2">Exercice 2</h3><p id="-g1iuph_162">Le workflow suivant contient trois erreurs. Identifiez-les et proposez la version corrig&eacute;e :</p><div class="code-block" data-lang="yaml">
+name: Build projet
+on: push
+jobs:
+  build:
+  runs-on: ubuntu-latest
+  steps:
+    - name: Checkout
+      uses: actions/checkout@v6
+    - name: Install
+      run: npm ci
+    - name: Build
+     run: npm run build
+</div><section class="chapter"><div class="collapse"><div class="collapse__title"><h4 id="correction-exercice-2" data-toc="correction-exercice-2">Correction exercice 2</h4></div><div class="collapse__content"><p id="-g1iuph_165">Les trois erreurs sont :</p><p id="-g1iuph_166"><span class="control" id="-g1iuph_175">Erreur 1 : indentation de <code class="code" id="-g1iuph_176">runs-on</code></span></p><p id="-g1iuph_167"><code class="code" id="-g1iuph_177">runs-on</code> est au m&ecirc;me niveau que <code class="code" id="-g1iuph_178">build:</code>, alors qu'il devrait &ecirc;tre indent&eacute; d'un niveau suppl&eacute;mentaire (c'est une propri&eacute;t&eacute; du job <code class="code" id="-g1iuph_179">build</code>).</p><p id="-g1iuph_168"><span class="control" id="-g1iuph_180">Erreur 2 : indentation de <code class="code" id="-g1iuph_181">steps</code></span></p><p id="-g1iuph_169"><code class="code" id="-g1iuph_182">steps</code> est au m&ecirc;me niveau que <code class="code" id="-g1iuph_183">runs-on</code> dans le fichier erron&eacute;, mais il doit &ecirc;tre au m&ecirc;me niveau... en &eacute;tant lui-m&ecirc;me correctement indent&eacute; sous <code class="code" id="-g1iuph_184">build</code>.</p><p id="-g1iuph_170"><span class="control" id="-g1iuph_185">Erreur 3 : indentation de <code class="code" id="-g1iuph_186">run</code> dans le step &quot;Build&quot;</span></p><p id="-g1iuph_171"><code class="code" id="-g1iuph_187">run</code> a un seul espace d'indentation au lieu de correspondre au niveau de <code class="code" id="-g1iuph_188">name</code>.</p><p id="-g1iuph_172">Version corrig&eacute;e :</p><div class="code-block" data-lang="yaml">
+name: Build projet
+
+on: push
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+</div><p id="-g1iuph_174">Le secret pour &eacute;viter ces erreurs : utilisez un &eacute;diteur avec validation YAML int&eacute;gr&eacute;e et ajoutez des lignes vides entre les steps pour am&eacute;liorer la lisibilit&eacute;.</p></div></div></section></section></section><section class="chapter"><h2 id="nommage-et-organisation-des-workflows" data-toc="nommage-et-organisation-des-workflows">Nommage et organisation des workflows</h2><p id="-g1iuph_189">Quand votre projet grandit, vous allez accumuler plusieurs fichiers workflow. Sans conventions de nommage, le r&eacute;pertoire <code class="code" id="-g1iuph_193">.github/workflows/</code> devient un fouillis incompr&eacute;hensible.</p><p id="-g1iuph_190">Quelques conventions &eacute;prouv&eacute;es :</p><ul class="list _bullet" id="-g1iuph_191"><li class="list__item" id="-g1iuph_194"><p id="-g1iuph_197"><span class="control" id="-g1iuph_198">Un workflow par responsabilit&eacute;</span>: <code class="code" id="-g1iuph_199">ci.yml</code> pour l'int&eacute;gration continue, <code class="code" id="-g1iuph_200">deploy.yml</code> pour le d&eacute;ploiement, <code class="code" id="-g1iuph_201">release.yml</code> pour les versions</p></li><li class="list__item" id="-g1iuph_195"><p id="-g1iuph_202"><span class="control" id="-g1iuph_203">Noms de fichiers en kebab-case</span>: <code class="code" id="-g1iuph_204">build-and-test.yml</code> plut&ocirc;t que <code class="code" id="-g1iuph_205">BuildAndTest.yml</code></p></li><li class="list__item" id="-g1iuph_196"><p id="-g1iuph_206"><span class="control" id="-g1iuph_207">Un <code class="code" id="-g1iuph_208">name:</code> descriptif</span>: c'est ce qui appara&icirc;t dans l'interface, pas le nom du fichier</p></li></ul><div class="code-block" data-lang="none">
+.github/
+  workflows/
+    ci.yml              # Lint + tests sur chaque PR
+    cd.yml              # Build + déploiement sur main
+    nightly-scan.yml    # Scan de sécurité quotidien
+    release.yml         # Publication d'une nouvelle version
+</div></section><section class="chapter"><h2 id="exercice-final" data-toc="exercice-final">Exercice final</h2><p id="-g1iuph_209">Vous travaillez sur un projet Python (Flask) avec la structure suivante :</p><div class="code-block" data-lang="none">
+mon-api/
+  app/
+    __init__.py
+    routes.py
+    models.py
+  tests/
+    test_routes.py
+    test_models.py
+  requirements.txt
+  Dockerfile
+</div><p id="-g1iuph_211">&Eacute;crivez un workflow complet nomm&eacute; &quot;CI Python&quot; qui :</p><ol class="list _decimal" id="-g1iuph_212" type="1"><li class="list__item" id="-g1iuph_214"><p id="-g1iuph_217">Se d&eacute;clenche sur chaque push</p></li><li class="list__item" id="-g1iuph_215"><p id="-g1iuph_218">Tourne sur <code class="code" id="-g1iuph_219">ubuntu-latest</code></p></li><li class="list__item" id="-g1iuph_216"><p id="-g1iuph_220">Contient un seul job <code class="code" id="-g1iuph_222">ci</code> avec les steps suivants :</p><ul class="list _bullet" id="-g1iuph_221"><li class="list__item" id="-g1iuph_223"><p id="-g1iuph_228">R&eacute;cup&eacute;rer le code (action <code class="code" id="-g1iuph_229">checkout</code>)</p></li><li class="list__item" id="-g1iuph_224"><p id="-g1iuph_230">Installer Python 3.12 (action <code class="code" id="-g1iuph_231">actions/setup-python@v5</code> avec le param&egrave;tre <code class="code" id="-g1iuph_232">python-version: '3.12'</code>)</p></li><li class="list__item" id="-g1iuph_225"><p id="-g1iuph_233">Installer les d&eacute;pendances (<code class="code" id="-g1iuph_234">pip install -r requirements.txt</code>)</p></li><li class="list__item" id="-g1iuph_226"><p id="-g1iuph_235">V&eacute;rifier le formatage (<code class="code" id="-g1iuph_236">black --check .</code>)</p></li><li class="list__item" id="-g1iuph_227"><p id="-g1iuph_237">Lancer les tests (<code class="code" id="-g1iuph_238">pytest</code>)</p></li></ul></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-final" data-toc="correction-exercice-final">Correction exercice final</h3></div><div class="collapse__content"><div class="code-block" data-lang="yaml">
+name: CI Python
+
+on: push
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code source
+        uses: actions/checkout@v6
+
+      - name: Installer Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+
+      - name: Vérifier le formatage
+        run: black --check .
+
+      - name: Lancer les tests
+        run: pytest
+</div><p id="-g1iuph_240">Points &agrave; v&eacute;rifier dans votre solution :</p><ol class="list _decimal" id="-g1iuph_241" type="1"><li class="list__item" id="-g1iuph_243"><p id="-g1iuph_248">Le fichier doit &ecirc;tre plac&eacute; dans <code class="code" id="-g1iuph_249">.github/workflows/ci-python.yml</code> (ou un nom similaire)</p></li><li class="list__item" id="-g1iuph_244"><p id="-g1iuph_250">L'indentation est de 2 espaces par niveau, sans tabulation</p></li><li class="list__item" id="-g1iuph_245"><p id="-g1iuph_251">Chaque step a un <code class="code" id="-g1iuph_252">name</code> explicite</p></li><li class="list__item" id="-g1iuph_246"><p id="-g1iuph_253">L'action <code class="code" id="-g1iuph_254">setup-python</code> utilise bien <code class="code" id="-g1iuph_255">@v5</code> avec le param&egrave;tre <code class="code" id="-g1iuph_256">python-version</code></p></li><li class="list__item" id="-g1iuph_247"><p id="-g1iuph_257">Les commandes <code class="code" id="-g1iuph_258">pip</code>, <code class="code" id="-g1iuph_259">black</code> et <code class="code" id="-g1iuph_260">pytest</code> utilisent <code class="code" id="-g1iuph_261">run</code> (ce sont des commandes shell, pas des actions)</p></li></ol><p id="-g1iuph_242">L'ordre des steps est important : <code class="code" id="-g1iuph_262">black --check</code> passe avant <code class="code" id="-g1iuph_263">pytest</code> pour appliquer le principe du fail-fast. Si le code n'est pas correctement format&eacute;, les tests ne sont pas lanc&eacute;s.</p></div></div></section></section><section class="chapter"><h2 id="conclusion-de-la-partie" data-toc="conclusion-de-la-partie">Conclusion de la partie</h2><p id="-g1iuph_264">Vous savez maintenant &eacute;crire un fichier workflow de A &agrave; Z. Vous ma&icirc;trisez la structure YAML, la diff&eacute;rence entre <code class="code" id="-g1iuph_266">run</code> et <code class="code" id="-g1iuph_267">uses</code>, et l'importance de l'indentation. Vous savez aussi o&ugrave; placer vos fichiers et comment les nommer.</p><p id="-g1iuph_265">Dans la prochaine partie, nous allons d&eacute;couvrir l'interface GitHub Actions : comment lire les logs, interpr&eacute;ter les erreurs, et relancer un workflow qui a &eacute;chou&eacute;.</p></section><div class="last-modified">18 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-02-02.html" class="navigation-links__prev">Rappel YAML essentiel</a><a href="module-02-04.html" class="navigation-links__next">L'interface GitHub Actions et bonnes pratiques</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

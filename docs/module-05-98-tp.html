@@ -1,0 +1,336 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-03-22T17:12:27.029714"><title>TP : Construire une biblioth&egrave;que d'actions pour un projet e-commerce | CI/CD avec Github Actions</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"tape-1-pr-parer-le-d-p-t","level":0,"title":"Étape 1 : Préparer le dépôt","anchor":"#tape-1-pr-parer-le-d-p-t"},{"id":"tape-2-cr-er-l-action-composite-de-setup","level":0,"title":"Étape 2 : Créer l\u0027action composite de setup","anchor":"#tape-2-cr-er-l-action-composite-de-setup"},{"id":"tape-3-cr-er-l-action-javascript-de-v-rification-pr","level":0,"title":"Étape 3 : Créer l\u0027action JavaScript de vérification PR","anchor":"#tape-3-cr-er-l-action-javascript-de-v-rification-pr"},{"id":"tape-4-assembler-le-workflow-final","level":0,"title":"Étape 4 : Assembler le workflow final","anchor":"#tape-4-assembler-le-workflow-final"},{"id":"correction-du-tp","level":0,"title":"Correction du TP","anchor":"#correction-du-tp"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="TP : Construire une biblioth&egrave;que d'actions pour un projet e-commerce | CI/CD avec Github Actions"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="CI/CD avec Github Actions Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-05-98-tp.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="TP : Construire une biblioth&egrave;que d'actions pour un projet e-commerce | CI/CD avec Github Actions"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-05-98-tp.html#webpage",
+    "url": "writerside-documentation/module-05-98-tp.html",
+    "name": "TP : Construire une biblioth&egrave;que d'actions pour un projet e-commerce | CI/CD avec Github Actions",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "CI/CD avec Github Actions Help"
+}</script><!-- End Schema.org --></head><body data-id="module-05-98-TP" data-main-title="TP : Construire une bibliothèque d'actions pour un projet e-commerce" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-05-00.md|Module 5 :  Créer des actions personnalisées"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>CI/CD avec Github Actions  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-05-98-TP" id="module-05-98-TP.md">TP : Construire une bibliothèque d'actions pour un projet e-commerce</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><section class="chapter"><h3 id="contexte-du-tp" data-toc="contexte-du-tp">Contexte du TP</h3><p id="h3h54f_13">Vous venez d'int&eacute;grer l'&eacute;quipe technique de <span class="control" id="h3h54f_16">ShopFlow</span>, une startup qui d&eacute;veloppe une plateforme e-commerce en Node.js. Le projet est un monorepo contenant trois services : <code class="code" id="h3h54f_17">api</code> (le backend Express), <code class="code" id="h3h54f_18">web</code> (le frontend React) et <code class="code" id="h3h54f_19">mailer</code> (un service d'envoi d'emails).</p><p id="h3h54f_14">L'&eacute;quipe utilise GitHub Actions pour sa CI/CD, mais les workflows actuels sont devenus difficiles &agrave; maintenir. Chaque workflow duplique les m&ecirc;mes blocs de setup, et les conventions d'&eacute;quipe (nommage des branches, format des messages de commit, taille des PRs) ne sont pas v&eacute;rifi&eacute;es automatiquement.</p><p id="h3h54f_15">Votre mission : cr&eacute;er une biblioth&egrave;que d'actions personnalis&eacute;es qui factorisent les t&acirc;ches r&eacute;p&eacute;titives et automatisent les v&eacute;rifications d'&eacute;quipe.</p></section><section class="chapter"><h3 id="objectifs-du-tp" data-toc="objectifs-du-tp">Objectifs du TP</h3><ul class="list _bullet" id="h3h54f_20"><li class="list__item" id="h3h54f_21"><p id="h3h54f_25">Cr&eacute;er une action composite de setup adapt&eacute;e au monorepo</p></li><li class="list__item" id="h3h54f_22"><p id="h3h54f_26">Cr&eacute;er une action JavaScript de v&eacute;rification des PRs</p></li><li class="list__item" id="h3h54f_23"><p id="h3h54f_27">Int&eacute;grer ces actions dans un workflow coh&eacute;rent</p></li><li class="list__item" id="h3h54f_24"><p id="h3h54f_28">Documenter chaque action avec un README</p></li></ul></section><section class="chapter"><h3 id="dur-e-estim-e" data-toc="dur-e-estim-e">Dur&eacute;e estim&eacute;e</h3><p id="h3h54f_29">2 heures</p></section><section class="chapter"><h3 id="pr-requis-techniques" data-toc="pr-requis-techniques">Pr&eacute;requis techniques</h3><ul class="list _bullet" id="h3h54f_30"><li class="list__item" id="h3h54f_31"><p id="h3h54f_35">Un compte GitHub avec un d&eacute;p&ocirc;t de test</p></li><li class="list__item" id="h3h54f_32"><p id="h3h54f_36">Node.js 20 install&eacute; localement</p></li><li class="list__item" id="h3h54f_33"><p id="h3h54f_37">Connaissances des modules pr&eacute;c&eacute;dents (workflows, syntaxe YAML, partage de donn&eacute;es)</p></li><li class="list__item" id="h3h54f_34"><p id="h3h54f_38">Bases de JavaScript (variables, fonctions, async/await)</p></li></ul></section></section><section class="chapter"><h2 id="tape-1-pr-parer-le-d-p-t" data-toc="tape-1-pr-parer-le-d-p-t">&Eacute;tape 1 : Pr&eacute;parer le d&eacute;p&ocirc;t</h2><section class="chapter"><h3 id="1-1-cr-er-la-structure-du-monorepo" data-toc="1-1-cr-er-la-structure-du-monorepo">1.1 Cr&eacute;er la structure du monorepo</h3><p id="h3h54f_41">Cr&eacute;ez un nouveau d&eacute;p&ocirc;t GitHub nomm&eacute; <code class="code" id="h3h54f_46">shopflow-actions-tp</code> et initialisez-le avec la structure suivante :</p><div class="code-block" data-lang="none">
+shopflow-actions-tp/
+  api/
+    package.json
+    src/
+      index.js
+  web/
+    package.json
+    src/
+      App.js
+  mailer/
+    package.json
+    src/
+      index.js
+  .github/
+    actions/
+    workflows/
+</div><p id="h3h54f_43">Pour chaque service, cr&eacute;ez un <code class="code" id="h3h54f_47">package.json</code> minimal avec un script <code class="code" id="h3h54f_48">lint</code> et un script <code class="code" id="h3h54f_49">test</code>. Vous pouvez utiliser des commandes simples comme <code class="code" id="h3h54f_50">echo &quot;lint ok&quot;</code> et <code class="code" id="h3h54f_51">echo &quot;tests ok&quot;</code> pour simuler les vrais outils.</p><p id="h3h54f_44">Exemple de <code class="code" id="h3h54f_52">package.json</code> pour le service <code class="code" id="h3h54f_53">api</code>:</p><div class="code-block" data-lang="json">
+{
+  &quot;name&quot;: &quot;shopflow-api&quot;,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;private&quot;: true,
+  &quot;scripts&quot;: {
+    &quot;lint&quot;: &quot;echo 'Lint API OK'&quot;,
+    &quot;test&quot;: &quot;echo 'Tests API OK'&quot;
+  }
+}
+</div></section><section class="chapter"><h3 id="1-2-pousser-la-structure-sur-github" data-toc="1-2-pousser-la-structure-sur-github">1.2 Pousser la structure sur GitHub</h3><p id="h3h54f_54">Commitez et poussez cette structure sur la branche <code class="code" id="h3h54f_55">main</code>. V&eacute;rifiez que le d&eacute;p&ocirc;t est bien accessible sur GitHub.</p></section></section><section class="chapter"><h2 id="tape-2-cr-er-l-action-composite-de-setup" data-toc="tape-2-cr-er-l-action-composite-de-setup">&Eacute;tape 2 : Cr&eacute;er l'action composite de setup</h2><section class="chapter"><h3 id="2-1-concevoir-l-action-setup-service" data-toc="2-1-concevoir-l-action-setup-service">2.1 Concevoir l'action <code class="code" id="h3h54f_62">setup-service</code></h3><p id="h3h54f_60">Cr&eacute;ez le dossier <code class="code" id="h3h54f_63">.github/actions/setup-service/</code> contenant un fichier <code class="code" id="h3h54f_64">action.yml</code>. Cette action doit :</p><ul class="list _bullet" id="h3h54f_61"><li class="list__item" id="h3h54f_65"><p id="h3h54f_72">Accepter un input <code class="code" id="h3h54f_73">service_name</code> (requis) correspondant au nom du dossier du service (<code class="code" id="h3h54f_74">api</code>, <code class="code" id="h3h54f_75">web</code> ou <code class="code" id="h3h54f_76">mailer</code>)</p></li><li class="list__item" id="h3h54f_66"><p id="h3h54f_77">Accepter un input <code class="code" id="h3h54f_78">node_version</code> (d&eacute;faut : <code class="code" id="h3h54f_79">'20'</code>)</p></li><li class="list__item" id="h3h54f_67"><p id="h3h54f_80">Valider que <code class="code" id="h3h54f_81">service_name</code> correspond &agrave; un service existant</p></li><li class="list__item" id="h3h54f_68"><p id="h3h54f_82">Installer Node.js &agrave; la version demand&eacute;e</p></li><li class="list__item" id="h3h54f_69"><p id="h3h54f_83">Restaurer le cache npm sp&eacute;cifique au service</p></li><li class="list__item" id="h3h54f_70"><p id="h3h54f_84">Installer les d&eacute;pendances si le cache est absent</p></li><li class="list__item" id="h3h54f_71"><p id="h3h54f_85">Exposer un output <code class="code" id="h3h54f_86">cache_hit</code> indiquant si le cache a &eacute;t&eacute; trouv&eacute;</p></li></ul></section><section class="chapter"><h3 id="2-2-documenter-l-action" data-toc="2-2-documenter-l-action">2.2 Documenter l'action</h3><p id="h3h54f_87">Cr&eacute;ez un fichier <code class="code" id="h3h54f_89">README.md</code> dans le dossier de l'action avec :</p><ul class="list _bullet" id="h3h54f_88"><li class="list__item" id="h3h54f_90"><p id="h3h54f_94">Une description de ce que fait l'action</p></li><li class="list__item" id="h3h54f_91"><p id="h3h54f_95">Le tableau des inputs (nom, description, requis, d&eacute;faut)</p></li><li class="list__item" id="h3h54f_92"><p id="h3h54f_96">Le tableau des outputs</p></li><li class="list__item" id="h3h54f_93"><p id="h3h54f_97">Un exemple d'utilisation dans un workflow</p></li></ul></section><section class="chapter"><h3 id="2-3-tester-l-action" data-toc="2-3-tester-l-action">2.3 Tester l'action</h3><p id="h3h54f_98">Cr&eacute;ez un workflow temporaire <code class="code" id="h3h54f_99">.github/workflows/test-action.yml</code> d&eacute;clench&eacute; sur <code class="code" id="h3h54f_100">workflow_dispatch</code> qui appelle votre action pour chacun des trois services. Poussez sur <code class="code" id="h3h54f_101">main</code>, d&eacute;clenchez manuellement le workflow et v&eacute;rifiez dans les logs que tout fonctionne.</p></section></section><section class="chapter"><h2 id="tape-3-cr-er-l-action-javascript-de-v-rification-pr" data-toc="tape-3-cr-er-l-action-javascript-de-v-rification-pr">&Eacute;tape 3 : Cr&eacute;er l'action JavaScript de v&eacute;rification PR</h2><section class="chapter"><h3 id="3-1-concevoir-l-action-pr-checks" data-toc="3-1-concevoir-l-action-pr-checks">3.1 Concevoir l'action <code class="code" id="h3h54f_109">pr-checks</code></h3><p id="h3h54f_106">Cr&eacute;ez le dossier <code class="code" id="h3h54f_110">.github/actions/pr-checks/</code> et d&eacute;veloppez une action JavaScript qui effectue trois v&eacute;rifications sur une pull request :</p><ol class="list _decimal" id="h3h54f_107" type="1"><li class="list__item" id="h3h54f_111"><p id="h3h54f_114"><span class="control" id="h3h54f_115">Format du titre</span>: le titre doit commencer par un type Conventional Commits (<code class="code" id="h3h54f_116">feat</code>, <code class="code" id="h3h54f_117">fix</code>, <code class="code" id="h3h54f_118">docs</code>, <code class="code" id="h3h54f_119">refactor</code>, <code class="code" id="h3h54f_120">test</code>, <code class="code" id="h3h54f_121">chore</code>) suivi de <code class="code" id="h3h54f_122">:</code> et d'un espace. Exemples valides : <code class="code" id="h3h54f_123">feat: add cart page</code>, <code class="code" id="h3h54f_124">fix: resolve payment bug</code>.</p></li><li class="list__item" id="h3h54f_112"><p id="h3h54f_125"><span class="control" id="h3h54f_126">Taille de la PR</span>: calculez le nombre total de lignes modifi&eacute;es (additions + deletions). Ajoutez un label : <code class="code" id="h3h54f_127">size/S</code> (moins de 50), <code class="code" id="h3h54f_128">size/M</code> (50-200), <code class="code" id="h3h54f_129">size/L</code> (200-500), <code class="code" id="h3h54f_130">size/XL</code> (plus de 500).</p></li><li class="list__item" id="h3h54f_113"><p id="h3h54f_131"><span class="control" id="h3h54f_132">Description non vide</span>: v&eacute;rifiez que le corps (body) de la PR contient au moins 10 caract&egrave;res. Si ce n'est pas le cas, postez un commentaire rappelant &agrave; l'auteur de d&eacute;crire ses changements.</p></li></ol><p id="h3h54f_108">L'action doit exposer les outputs suivants : <code class="code" id="h3h54f_133">title_valid</code>, <code class="code" id="h3h54f_134">size_label</code> et <code class="code" id="h3h54f_135">description_valid</code>.</p></section><section class="chapter"><h3 id="3-2-compiler-et-commiter" data-toc="3-2-compiler-et-commiter">3.2 Compiler et commiter</h3><p id="h3h54f_136">Utilisez <code class="code" id="h3h54f_137">@vercel/ncc</code> pour compiler votre action en un seul fichier <code class="code" id="h3h54f_138">dist/index.js</code>. Commitez le dossier <code class="code" id="h3h54f_139">dist/</code> avec le reste de l'action.</p></section><section class="chapter"><h3 id="3-3-documenter-l-action" data-toc="3-3-documenter-l-action">3.3 Documenter l'action</h3><p id="h3h54f_140">Comme pour l'&eacute;tape 2, r&eacute;digez un README complet pour cette action.</p></section></section><section class="chapter"><h2 id="tape-4-assembler-le-workflow-final" data-toc="tape-4-assembler-le-workflow-final">&Eacute;tape 4 : Assembler le workflow final</h2><section class="chapter"><h3 id="4-1-cr-er-le-workflow-ci-yml" data-toc="4-1-cr-er-le-workflow-ci-yml">4.1 Cr&eacute;er le workflow <code class="code" id="h3h54f_149">ci.yml</code></h3><p id="h3h54f_145">Cr&eacute;ez le workflow <code class="code" id="h3h54f_150">.github/workflows/ci.yml</code> d&eacute;clench&eacute; sur <code class="code" id="h3h54f_151">pull_request</code> vers <code class="code" id="h3h54f_152">main</code>. Ce workflow doit :</p><ol class="list _decimal" id="h3h54f_146" type="1"><li class="list__item" id="h3h54f_153"><p id="h3h54f_156">Ex&eacute;cuter le job <code class="code" id="h3h54f_157">pr-checks</code> qui utilise l'action <code class="code" id="h3h54f_158">pr-checks</code></p></li><li class="list__item" id="h3h54f_154"><p id="h3h54f_159">Ex&eacute;cuter en parall&egrave;le les jobs de lint pour chaque service (en utilisant une matrice et l'action <code class="code" id="h3h54f_160">setup-service</code>)</p></li><li class="list__item" id="h3h54f_155"><p id="h3h54f_161">Ex&eacute;cuter en parall&egrave;le les jobs de test pour chaque service, apr&egrave;s le lint correspondant</p></li></ol><p id="h3h54f_147">Le graphe de d&eacute;pendances attendu :</p><svg aria-roledescription="flowchart-v2" role="graphics-document document" viewBox="0 0 671.234375 278"  class="flowchart" xmlns="http://www.w3.org/2000/svg" width="671.234375" id="mermaid"><g><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="4.5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="11" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="-1" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="12" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="-1" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_PR_END_0" d="M72.547,166L72.547,170.167C72.547,174.333,72.547,182.667,90.494,190.475C108.441,198.284,144.336,205.567,179.577,212.719C214.818,219.87,249.406,226.888,266.7,230.398L283.994,233.907"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_LA_TA_1" d="M244.492,62L244.492,66.167C244.492,70.333,244.492,78.667,244.492,84.917C244.492,91.167,244.492,95.333,244.492,98.833C244.492,102.333,244.492,105.167,244.492,106.583L244.492,108"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_LW_TW_2" d="M413.117,62L413.117,66.167C413.117,70.333,413.117,78.667,413.117,84.917C413.117,91.167,413.117,95.333,413.117,98.833C413.117,102.333,413.117,105.167,413.117,106.583L413.117,108"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_LM_TM_3" d="M593.789,62L593.789,66.167C593.789,70.333,593.789,78.667,593.789,84.917C593.789,91.167,593.789,95.333,593.789,98.833C593.789,102.333,593.789,105.167,593.789,106.583L593.789,108"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_TA_END_4" d="M244.492,166L244.492,170.167C244.492,174.333,244.492,182.667,248.111,189.065C251.729,195.463,258.966,199.927,265.636,204.04C272.305,208.154,278.407,211.917,281.458,213.799L284.51,215.681"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_TW_END_5" d="M413.117,166L413.117,170.167C413.117,174.333,413.117,182.667,409.499,189.065C405.88,195.463,398.643,199.927,391.974,204.04C385.304,208.154,379.202,211.917,376.151,213.799L373.1,215.681"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_TM_END_6" d="M593.789,166L593.789,170.167C593.789,174.333,593.789,182.667,575.115,190.498C556.44,198.329,519.091,205.659,482.396,212.859C445.702,220.06,409.661,227.133,391.641,230.669L373.62,234.205"></path></g><g class="edgeLabels"><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(72.546875, 139)" id="flowchart-PR-24819" class="node default"><rect height="54" width="129.09375" y="-27" x="-64.546875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-34.546875, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="69.09375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>pr-checks</p></span></div></foreignObject></g></g><g transform="translate(328.8046875, 243)" id="flowchart-END-24820" class="node default"><rect height="54" width="81.78125" y="-27" x="-40.890625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-10.890625, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="21.78125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Fin</p></span></div></foreignObject></g></g><g transform="translate(244.4921875, 35)" id="flowchart-LA-24821" class="node default"><rect height="54" width="111.265625" y="-27" x="-55.6328125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-25.6328125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="51.265625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>lint api</p></span></div></foreignObject></g></g><g transform="translate(244.4921875, 139)" id="flowchart-TA-24822" class="node default"><rect height="54" width="114.796875" y="-27" x="-57.3984375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-27.3984375, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="54.796875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>test api</p></span></div></foreignObject></g></g><g transform="translate(413.1171875, 35)" id="flowchart-LW-24823" class="node default"><rect height="54" width="118.9375" y="-27" x="-59.46875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-29.46875, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="58.9375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>lint web</p></span></div></foreignObject></g></g><g transform="translate(413.1171875, 139)" id="flowchart-TW-24824" class="node default"><rect height="54" width="122.453125" y="-27" x="-61.2265625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-31.2265625, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="62.453125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>test web</p></span></div></foreignObject></g></g><g transform="translate(593.7890625, 35)" id="flowchart-LM-24825" class="node default"><rect height="54" width="135.375" y="-27" x="-67.6875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-37.6875, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="75.375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>lint mailer</p></span></div></foreignObject></g></g><g transform="translate(593.7890625, 139)" id="flowchart-TM-24826" class="node default"><rect height="54" width="138.890625" y="-27" x="-69.4453125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-39.4453125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="78.890625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>test mailer</p></span></div></foreignObject></g></g></g></g></g></svg></section><section class="chapter"><h3 id="4-2-tester-le-workflow-complet" data-toc="4-2-tester-le-workflow-complet">4.2 Tester le workflow complet</h3><p id="h3h54f_162">Cr&eacute;ez une branche <code class="code" id="h3h54f_166">feature/test-actions</code>, faites une modification quelconque, et ouvrez une pull request vers <code class="code" id="h3h54f_167">main</code>. Observez l'ex&eacute;cution du workflow dans l'onglet Actions :</p><ul class="list _bullet" id="h3h54f_163"><li class="list__item" id="h3h54f_168"><p id="h3h54f_171">Les v&eacute;rifications de PR passent-elles ?</p></li><li class="list__item" id="h3h54f_169"><p id="h3h54f_172">Le lint s'ex&eacute;cute-t-il bien pour les trois services ?</p></li><li class="list__item" id="h3h54f_170"><p id="h3h54f_173">Les tests se lancent-ils apr&egrave;s le lint ?</p></li></ul><p id="h3h54f_164">Testez &eacute;galement les cas d'erreur :</p><ul class="list _bullet" id="h3h54f_165"><li class="list__item" id="h3h54f_174"><p id="h3h54f_176">Cr&eacute;ez une PR avec un titre invalide (par exemple <code class="code" id="h3h54f_177">update stuff</code>)</p></li><li class="list__item" id="h3h54f_175"><p id="h3h54f_178">Cr&eacute;ez une PR sans description</p></li></ul></section><section class="chapter"><h3 id="4-3-it-rer-et-corriger" data-toc="4-3-it-rer-et-corriger">4.3 It&eacute;rer et corriger</h3><p id="h3h54f_179">Corrigez les &eacute;ventuels probl&egrave;mes rencontr&eacute;s. V&eacute;rifiez que les labels de taille apparaissent sur la PR et que les commentaires automatiques sont post&eacute;s quand n&eacute;cessaire.</p></section></section><section class="chapter"><div class="collapse"><div class="collapse__title"><h2 id="correction-du-tp" data-toc="correction-du-tp">Correction du TP</h2></div><div class="collapse__content"><section class="chapter"><h3 id="action-composite-setup-service" data-toc="action-composite-setup-service">Action composite <code class="code" id="h3h54f_186">setup-service</code></h3><div class="code-block" data-lang="yaml">
+# .github/actions/setup-service/action.yml
+name: 'Setup Service ShopFlow'
+description: &gt;-
+  Configure Node.js, le cache npm et les
+  dépendances pour un service du monorepo.
+
+inputs:
+  service_name:
+    description: 'Nom du service (api, web, mailer)'
+    required: true
+  node_version:
+    description: 'Version de Node.js'
+    required: false
+    default: '20'
+
+outputs:
+  cache_hit:
+    description: 'true si le cache a été trouvé'
+    value: ${{ steps.cache.outputs.cache-hit }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Valider le service
+      shell: bash
+      run: |
+        VALID=&quot;api web mailer&quot;
+        SVC=&quot;${{ inputs.service_name }}&quot;
+        if [[ ! &quot; $VALID &quot; =~ &quot; $SVC &quot; ]]; then
+          echo &quot;::error::Service inconnu : $SVC&quot;
+          echo &quot;Services valides : $VALID&quot;
+          exit 1
+        fi
+
+    - name: Installer Node.js
+      uses: actions/setup-node@v6
+      with:
+        node-version: ${{ inputs.node_version }}
+
+    - name: Restaurer le cache
+      id: cache
+      uses: actions/cache@v5
+      with:
+        path: &gt;-
+          ${{ inputs.service_name }}/node_modules
+        key: &gt;-
+          deps-${{ runner.os }}-
+          ${{ inputs.service_name }}-
+          ${{ hashFiles(
+            format('{0}/package-lock.json',
+            inputs.service_name)
+          ) }}
+        restore-keys: &gt;-
+          deps-${{ runner.os }}-
+          ${{ inputs.service_name }}-
+
+    - name: Installer les dépendances
+      if: &gt;-
+        steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      working-directory: &gt;-
+        ${{ inputs.service_name }}
+      run: npm install
+</div></section><section class="chapter"><h3 id="action-javascript-pr-checks" data-toc="action-javascript-pr-checks">Action JavaScript <code class="code" id="h3h54f_192">pr-checks</code></h3><p id="h3h54f_188">Fichier <code class="code" id="h3h54f_193">action.yml</code>:</p><div class="code-block" data-lang="yaml">
+# .github/actions/pr-checks/action.yml
+name: 'Vérifications PR ShopFlow'
+description: &gt;-
+  Vérifie le titre, la taille et la
+  description d une PR.
+
+inputs:
+  github_token:
+    description: 'Token GitHub'
+    required: true
+
+outputs:
+  title_valid:
+    description: 'Titre conforme'
+  size_label:
+    description: 'Label de taille attribué'
+  description_valid:
+    description: 'Description présente'
+
+runs:
+  using: 'node20'
+  main: 'dist/index.js'
+</div><p id="h3h54f_190">Fichier <code class="code" id="h3h54f_194">index.js</code>:</p><div class="code-block" data-lang="javascript">
+const core = require('@actions/core');
+const github = require('@actions/github');
+
+const MARKER = '&lt;!-- shopflow-pr-check --&gt;';
+
+const TYPES = [
+  'feat', 'fix', 'docs',
+  'refactor', 'test', 'chore'
+];
+
+function getSizeLabel(additions, deletions) {
+  const total = additions + deletions;
+  if (total &lt; 50) return 'size/S';
+  if (total &lt; 200) return 'size/M';
+  if (total &lt; 500) return 'size/L';
+  return 'size/XL';
+}
+
+function checkTitle(title) {
+  const regex = new RegExp(
+    `^(${TYPES.join('|')})(\\(.+\\))?!?: .+$`
+  );
+  return regex.test(title);
+}
+
+async function run() {
+  try {
+    const token = core.getInput('github_token');
+    const octokit = github.getOctokit(token);
+    const pr =
+      github.context.payload.pull_request;
+
+    if (!pr) {
+      core.setFailed('Pas de pull request.');
+      return;
+    }
+
+    const { owner, repo } = github.context.repo;
+    const errors = [];
+
+    // 1. Vérifier le titre
+    const titleOk = checkTitle(pr.title);
+    core.setOutput(
+      'title_valid',
+      titleOk.toString()
+    );
+
+    if (!titleOk) {
+      errors.push(
+        '**Titre** : ne respecte pas le format '
+        + 'Conventional Commits. '
+        + `Types autorisés : ${TYPES.join(', ')}`
+      );
+    }
+
+    // 2. Label de taille
+    const label = getSizeLabel(
+      pr.additions, pr.deletions
+    );
+    core.setOutput('size_label', label);
+
+    const sizeLabels = [
+      'size/S', 'size/M',
+      'size/L', 'size/XL'
+    ];
+    for (const old of sizeLabels) {
+      try {
+        await octokit.rest.issues.removeLabel({
+          owner, repo,
+          issue_number: pr.number,
+          name: old,
+        });
+      } catch { /* label absent */ }
+    }
+
+    await octokit.rest.issues.addLabels({
+      owner, repo,
+      issue_number: pr.number,
+      labels: [label],
+    });
+
+    // 3. Vérifier la description
+    const body = pr.body || '';
+    const descOk = body.trim().length &gt;= 10;
+    core.setOutput(
+      'description_valid',
+      descOk.toString()
+    );
+
+    if (!descOk) {
+      errors.push(
+        '**Description** : veuillez décrire '
+        + 'vos changements (min. 10 caractères).'
+      );
+    }
+
+    // Poster un commentaire si erreurs
+    if (errors.length &gt; 0) {
+      const msg =
+        `${MARKER}\n`
+        + '## Vérifications PR\n\n'
+        + errors
+            .map(e =&gt; `- ${e}`)
+            .join('\n');
+
+      const { data: comments } =
+        await octokit.rest.issues.listComments({
+          owner, repo,
+          issue_number: pr.number,
+        });
+
+      const existing = comments.find(
+        c =&gt; c.body &amp;&amp; c.body.includes(MARKER)
+      );
+
+      if (existing) {
+        await octokit.rest.issues.updateComment({
+          owner, repo,
+          comment_id: existing.id,
+          body: msg,
+        });
+      } else {
+        await octokit.rest.issues.createComment({
+          owner, repo,
+          issue_number: pr.number,
+          body: msg,
+        });
+      }
+
+      core.setFailed(
+        'Certaines vérifications ont échoué.'
+      );
+    } else {
+      core.info('Toutes les vérifications OK.');
+    }
+
+  } catch (error) {
+    core.setFailed(error.message);
+  }
+}
+
+run();
+</div></section><section class="chapter"><h3 id="workflow-ci-yml" data-toc="workflow-ci-yml">Workflow <code class="code" id="h3h54f_197">ci.yml</code></h3><div class="code-block" data-lang="yaml">
+# .github/workflows/ci.yml
+name: CI ShopFlow
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize]
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  pr-checks:
+    name: Vérifications PR
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Vérifier la PR
+        uses: ./.github/actions/pr-checks
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+
+  lint:
+    name: Lint ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [api, web, mailer]
+      fail-fast: false
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup
+        uses: ./.github/actions/setup-service
+        with:
+          service_name: ${{ matrix.service }}
+
+      - name: Lint
+        working-directory: ${{ matrix.service }}
+        run: npm run lint
+
+  test:
+    name: Test ${{ matrix.service }}
+    needs: lint
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [api, web, mailer]
+      fail-fast: false
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup
+        uses: ./.github/actions/setup-service
+        with:
+          service_name: ${{ matrix.service }}
+
+      - name: Tests
+        working-directory: ${{ matrix.service }}
+        run: npm test
+</div></section><section class="chapter"><h3 id="points-importants-de-la-correction" data-toc="points-importants-de-la-correction">Points importants de la correction</h3><ol class="list _decimal" id="h3h54f_198" type="1"><li class="list__item" id="h3h54f_199"><p id="h3h54f_204">Le workflow utilise <code class="code" id="h3h54f_205">types: [opened, edited, synchronize]</code> pour relancer les v&eacute;rifications quand le titre ou la description de la PR sont modifi&eacute;s.</p></li><li class="list__item" id="h3h54f_200"><p id="h3h54f_206">Les jobs <code class="code" id="h3h54f_207">lint</code> et <code class="code" id="h3h54f_208">pr-checks</code> s'ex&eacute;cutent en parall&egrave;le car ils n'ont pas de d&eacute;pendance <code class="code" id="h3h54f_209">needs</code> entre eux. Cela acc&eacute;l&egrave;re le feedback.</p></li><li class="list__item" id="h3h54f_201"><p id="h3h54f_210">Le job <code class="code" id="h3h54f_211">test</code> utilise <code class="code" id="h3h54f_212">needs: lint</code> sans qualifier de service sp&eacute;cifique. Cela signifie que <span class="control" id="h3h54f_213">tous</span> les jobs de lint doivent r&eacute;ussir avant que les tests d&eacute;marrent. Pour une ind&eacute;pendance totale par service, il faudrait sortir de la matrice et d&eacute;finir des jobs nomm&eacute;s individuellement.</p></li><li class="list__item" id="h3h54f_202"><p id="h3h54f_214">L'action <code class="code" id="h3h54f_215">pr-checks</code> met &agrave; jour son commentaire au lieu d'en cr&eacute;er un nouveau &agrave; chaque push. Cela &eacute;vite de polluer la conversation de la PR.</p></li><li class="list__item" id="h3h54f_203"><p id="h3h54f_216">Les README des actions ne sont pas inclus dans cette correction, mais sont essentiels en contexte professionnel. Documentez au minimum : la description, les inputs/outputs sous forme de tableau, et un exemple de <code class="code" id="h3h54f_217">uses:</code>.</p></li></ol></section></div></div></section><div class="last-modified">18 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-05-02.html" class="navigation-links__prev">Actions JavaScript et Docker</a><a href="module-05-99-conclusion.html" class="navigation-links__next">Conclusion</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

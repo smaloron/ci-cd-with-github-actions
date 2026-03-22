@@ -1,0 +1,553 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-03-22T17:12:25.601322"><title>Actions JavaScript et Docker | CI/CD avec Github Actions</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"les-trois-types-d-actions-en-perspective","level":0,"title":"Les trois types d\u0027actions en perspective","anchor":"#les-trois-types-d-actions-en-perspective"},{"id":"cr-er-une-action-javascript","level":0,"title":"Créer une action JavaScript","anchor":"#cr-er-une-action-javascript"},{"id":"cr-er-une-action-docker","level":0,"title":"Créer une action Docker","anchor":"#cr-er-une-action-docker"},{"id":"bonnes-pratiques-pour-les-actions-personnalis-es","level":0,"title":"Bonnes pratiques pour les actions personnalisées","anchor":"#bonnes-pratiques-pour-les-actions-personnalis-es"},{"id":"exercice-final","level":0,"title":"Exercice final","anchor":"#exercice-final"},{"id":"conclusion-de-la-partie","level":0,"title":"Conclusion de la partie","anchor":"#conclusion-de-la-partie"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Actions JavaScript et Docker | CI/CD avec Github Actions"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="CI/CD avec Github Actions Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-05-02.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Actions JavaScript et Docker | CI/CD avec Github Actions"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-05-02.html#webpage",
+    "url": "writerside-documentation/module-05-02.html",
+    "name": "Actions JavaScript et Docker | CI/CD avec Github Actions",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "CI/CD avec Github Actions Help"
+}</script><!-- End Schema.org --></head><body data-id="module-05-02" data-main-title="Actions JavaScript et Docker" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-05-00.md|Module 5 :  Créer des actions personnalisées"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>CI/CD avec Github Actions  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-05-02" id="module-05-02.md">Actions JavaScript et Docker</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><p id="rzncz3_10">Les actions composites couvrent une grande partie des besoins quotidiens. Mais que faire quand vous devez interroger une API externe, manipuler des donn&eacute;es JSON complexes, ou ex&eacute;cuter un outil qui n'existe pas sur le runner ? Imaginez un artisan qui dispose d'un &eacute;tabli standard (l'action composite) : il convient pour assembler des pi&egrave;ces existantes, mais pour usiner une pi&egrave;ce sur mesure, il faut une machine-outil (l'action JavaScript), et pour travailler un mat&eacute;riau exotique, il faut un atelier sp&eacute;cialis&eacute; (l'action Docker).</p><p id="rzncz3_11">Ce sont ces deux types d'actions avanc&eacute;es que nous allons explorer. L'action JavaScript vous donne acc&egrave;s &agrave; la puissance de Node.js directement dans votre workflow, tandis que l'action Docker encapsule un environnement complet et reproductible. Savoir choisir entre ces trois types d'actions est une comp&eacute;tence cl&eacute; pour construire des pipelines maintenables.</p></section><section class="chapter"><h2 id="les-trois-types-d-actions-en-perspective" data-toc="les-trois-types-d-actions-en-perspective">Les trois types d'actions en perspective</h2><p id="rzncz3_12">Avant de plonger dans chaque type, avez-vous remarqu&eacute; que le choix du type d'action ressemble beaucoup au choix d'un moyen de transport ? Pour un court trajet en ville, le v&eacute;lo (action composite) suffit largement. Pour un voyage interurbain, la voiture (action JavaScript) offre plus de confort et de flexibilit&eacute;. Et pour transporter du mat&eacute;riel sp&eacute;cialis&eacute;, le camion (action Docker) est indispensable malgr&eacute; sa lourdeur.</p><p id="rzncz3_13">Chaque type a ses forces et ses limites. Voici un tableau comparatif pour guider votre choix :</p><div class="table-wrapper"><table class="wide" id="rzncz3_14"><thead><tr class="ijRowHead" id="rzncz3_18"><th id="rzncz3_24"><p>Crit&egrave;re</p></th><th id="rzncz3_25"><p>Composite</p></th><th id="rzncz3_26"><p>JavaScript</p></th><th id="rzncz3_27"><p>Docker</p></th></tr></thead><tbody><tr id="rzncz3_19"><td id="rzncz3_28"><p>Complexit&eacute;</p></td><td id="rzncz3_29"><p>Faible</p></td><td id="rzncz3_30"><p>Moyenne</p></td><td id="rzncz3_31"><p>&Eacute;lev&eacute;e</p></td></tr><tr id="rzncz3_20"><td id="rzncz3_32"><p>Langage</p></td><td id="rzncz3_33"><p>YAML seul</p></td><td id="rzncz3_34"><p>Node.js</p></td><td id="rzncz3_35"><p>Tout langage</p></td></tr><tr id="rzncz3_21"><td id="rzncz3_36"><p>D&eacute;marrage</p></td><td id="rzncz3_37"><p>Instantan&eacute;</p></td><td id="rzncz3_38"><p>Rapide</p></td><td id="rzncz3_39"><p>Lent (build)</p></td></tr><tr id="rzncz3_22"><td id="rzncz3_40"><p>D&eacute;pendances</p></td><td id="rzncz3_41"><p>Actions existantes</p></td><td id="rzncz3_42"><p>npm</p></td><td id="rzncz3_43"><p>Illimit&eacute;es</p></td></tr><tr id="rzncz3_23"><td id="rzncz3_44"><p>Cas d'usage</p></td><td id="rzncz3_45"><p>Factorisation</p></td><td id="rzncz3_46"><p>Logique, API</p></td><td id="rzncz3_47"><p>Outils isol&eacute;s</p></td></tr></tbody></table></div><svg aria-roledescription="flowchart-v2" role="graphics-document document" viewBox="0 0 1240.890625 420.08203125" height="420.08203125" class="flowchart" xmlns="http://www.w3.org/2000/svg" width="1240.890625" id="mermaid"><g><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="4.5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="11" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="-1" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="12" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="-1" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_A_B_0" d="M180.422,125.43L184.589,125.43C188.755,125.43,197.089,125.43,203.38,125.471C209.672,125.513,213.922,125.596,217.505,125.667C221.089,125.737,224.006,125.794,225.464,125.823L226.923,125.851"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_B_C_1" d="M387.009,87.048L399.875,78.373C412.74,69.699,438.472,52.349,455.552,43.675C472.632,35,481.06,35,488.822,35C496.583,35,503.678,35,507.226,35L510.773,35"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_B_D_2" d="M387.009,164.811L399.875,173.319C412.74,181.827,438.472,198.843,454.613,207.393C470.755,215.943,477.307,216.026,483.193,216.101C489.078,216.176,494.297,216.242,496.907,216.275L499.516,216.309"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_D_E_3" d="M670.768,175.893L683.898,167.375C697.027,158.857,723.287,141.821,740.715,133.303C758.143,124.785,766.74,124.785,774.669,124.785C782.599,124.785,789.862,124.785,793.493,124.785L797.125,124.785"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_D_F_4" d="M670.768,256.826L683.898,265.177C697.027,273.529,723.287,290.231,739.693,298.624C756.099,307.017,762.651,307.1,768.537,307.175C774.422,307.25,779.641,307.316,782.25,307.35L784.86,307.383"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_F_G_5" d="M999.156,307.434L1005.254,307.35C1011.352,307.267,1023.547,307.1,1032.735,307.017C1041.923,306.934,1048.104,306.934,1053.618,306.934C1059.133,306.934,1063.98,306.934,1066.404,306.934L1068.828,306.934"></path></g><g class="edgeLabels"><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g transform="translate(464.203125, 35)" class="edgeLabel"><g transform="translate(-12.0859375, -12)" class="label"><foreignObject height="24" width="24.171875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>Oui</p></span></div></foreignObject></g></g><g transform="translate(464.203125, 215.859375)" class="edgeLabel"><g transform="translate(-13.8125, -12)" class="label"><foreignObject height="24" width="27.625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>Non</p></span></div></foreignObject></g></g><g transform="translate(749.546875, 124.78515625)" class="edgeLabel"><g transform="translate(-12.0859375, -12)" class="label"><foreignObject height="24" width="24.171875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>Oui</p></span></div></foreignObject></g></g><g transform="translate(749.546875, 306.93359375)" class="edgeLabel"><g transform="translate(-13.8125, -12)" class="label"><foreignObject height="24" width="27.625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>Non</p></span></div></foreignObject></g></g><g transform="translate(1035.7421875, 306.93359375)" class="edgeLabel"><g transform="translate(-12.0859375, -12)" class="label"><foreignObject height="24" width="24.171875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>Oui</p></span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(94.2109375, 125.4296875)" id="flowchart-A-24495" class="node default"><rect height="54" width="172.421875" y="-27" x="-86.2109375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-56.2109375, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="112.421875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Besoin identifié</p></span></div></foreignObject></g></g><g transform="translate(327.90625, 125.4296875)" id="flowchart-B-24496" class="node default"><polygon transform="translate(-97.484375,97.484375)" class="label-container" points="97.484375,0 194.96875,-97.484375 97.484375,-194.96875 0,-97.484375"></polygon><g transform="translate(-58.484375, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="116.96875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Assemblage de<br>steps existants ?</p></span></div></foreignObject></g></g><g transform="translate(606.875, 35)" id="flowchart-C-24498" class="node default"><rect height="54" width="184.203125" y="-27" x="-92.1015625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-62.1015625, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="124.203125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Action composite</p></span></div></foreignObject></g></g><g transform="translate(606.875, 215.859375)" id="flowchart-D-24500" class="node default"><polygon transform="translate(-103.859375,103.859375)" class="label-container" points="103.859375,0 207.71875,-103.859375 103.859375,-207.71875 0,-103.859375"></polygon><g transform="translate(-64.859375, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="129.71875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Logique<br>programmatique ?</p></span></div></foreignObject></g></g><g transform="translate(893.5078125, 124.78515625)" id="flowchart-E-24502" class="node default"><rect height="54" width="184.765625" y="-27" x="-92.3828125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-62.3828125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="124.765625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Action JavaScript</p></span></div></foreignObject></g></g><g transform="translate(893.5078125, 306.93359375)" id="flowchart-F-24504" class="node default"><polygon transform="translate(-105.1484375,105.1484375)" class="label-container" points="105.1484375,0 210.296875,-105.1484375 105.1484375,-210.296875 0,-105.1484375"></polygon><g transform="translate(-54.1484375, -36)" style="" class="label"><rect></rect><foreignObject height="72" width="108.296875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Outil ou<br>environnement<br>spécifique ?</p></span></div></foreignObject></g></g><g transform="translate(1152.859375, 306.93359375)" id="flowchart-G-24506" class="node default"><rect height="54" width="160.0625" y="-27" x="-80.03125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-50.03125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="100.0625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Action Docker</p></span></div></foreignObject></g></g></g></g></g></svg><p id="rzncz3_16">La r&egrave;gle d'or : commencez toujours par une action composite. Passez &agrave; JavaScript uniquement si le YAML ne suffit plus. Et r&eacute;servez Docker aux cas o&ugrave; l'environnement d'ex&eacute;cution lui-m&ecirc;me doit &ecirc;tre contr&ocirc;l&eacute;.</p><section class="chapter"><h3 id="exercice-1" data-toc="exercice-1">Exercice 1</h3><p id="rzncz3_48">Pour chacun des sc&eacute;narios suivants, indiquez quel type d'action vous choisiriez et justifiez bri&egrave;vement votre r&eacute;ponse :</p><ol class="list _decimal" id="rzncz3_49" type="1"><li class="list__item" id="rzncz3_51"><p id="rzncz3_55">Installer Node.js, restaurer le cache et lancer le lint</p></li><li class="list__item" id="rzncz3_52"><p id="rzncz3_56">Poster un commentaire sur une pull request avec un r&eacute;sum&eacute; des r&eacute;sultats de tests format&eacute; en Markdown</p></li><li class="list__item" id="rzncz3_53"><p id="rzncz3_57">Ex&eacute;cuter un outil d'analyse statique qui n'est disponible que sous forme de binaire compil&eacute; pour Linux</p></li><li class="list__item" id="rzncz3_54"><p id="rzncz3_58">V&eacute;rifier que le message de commit respecte la convention Conventional Commits</p></li></ol><section class="chapter"><div class="collapse"><div class="collapse__title"><h4 id="correction-exercice-1" data-toc="correction-exercice-1">Correction exercice 1</h4></div><div class="collapse__content"><ol class="list _decimal" id="rzncz3_59" type="1"><li class="list__item" id="rzncz3_60"><p id="rzncz3_64"><span class="control" id="rzncz3_65">Action composite.</span> Il s'agit d'assembler des steps existants (<code class="code" id="rzncz3_66">actions/setup-node</code>, <code class="code" id="rzncz3_67">actions/cache</code>, <code class="code" id="rzncz3_68">run</code>). Aucune logique programmatique n'est n&eacute;cessaire.</p></li><li class="list__item" id="rzncz3_61"><p id="rzncz3_69"><span class="control" id="rzncz3_70">Action JavaScript.</span> Poster un commentaire sur une PR n&eacute;cessite d'appeler l'API GitHub, de construire un corps Markdown dynamique, et potentiellement de g&eacute;rer le cas o&ugrave; un commentaire existant doit &ecirc;tre mis &agrave; jour. Le toolkit <code class="code" id="rzncz3_71">@actions/github</code> rend cela simple en JavaScript.</p></li><li class="list__item" id="rzncz3_62"><p id="rzncz3_72"><span class="control" id="rzncz3_73">Action Docker.</span> Le binaire n'est pas install&eacute; sur le runner GitHub. Un Dockerfile permet de partir d'une image qui contient ce binaire ou de le compiler &agrave; partir des sources. L'environnement est ainsi garanti et reproductible.</p></li><li class="list__item" id="rzncz3_63"><p id="rzncz3_74"><span class="control" id="rzncz3_75">Action JavaScript</span> (ou composite selon la complexit&eacute;). Valider un format de message de commit demande du parsing de texte avec des expressions r&eacute;guli&egrave;res ou une librairie d&eacute;di&eacute;e. Si la validation est simple (regex), une action composite avec un script bash peut suffire. Si elle n&eacute;cessite une librairie npm comme <code class="code" id="rzncz3_76">@commitlint/cli</code>, une action JavaScript est plus appropri&eacute;e.</p></li></ol></div></div></section></section></section><section class="chapter"><h2 id="cr-er-une-action-javascript" data-toc="cr-er-une-action-javascript">Cr&eacute;er une action JavaScript</h2><p id="rzncz3_77">Comment GitHub ex&eacute;cute-t-il du JavaScript dans un workflow ? La r&eacute;ponse est &eacute;l&eacute;gante : GitHub fournit un toolkit officiel, un ensemble de paquets npm qui permettent &agrave; votre code Node.js d'interagir avec le workflow. Votre action re&ccedil;oit les inputs, peut &eacute;crire des outputs, afficher des messages dans les logs, et m&ecirc;me interagir avec l'API GitHub, le tout via des fonctions simples.</p><p id="rzncz3_78">Le toolkit comprend deux paquets principaux :</p><ul class="list _bullet" id="rzncz3_79"><li class="list__item" id="rzncz3_101"><p id="rzncz3_103"><code class="code" id="rzncz3_104">@actions/core</code>: lecture des inputs, &eacute;criture des outputs, logging, gestion des erreurs</p></li><li class="list__item" id="rzncz3_102"><p id="rzncz3_105"><code class="code" id="rzncz3_106">@actions/github</code>: client Octokit pr&eacute;configur&eacute; pour interagir avec l'API GitHub</p></li></ul><p id="rzncz3_80">La structure d'une action JavaScript comprend trois fichiers :</p><div class="code-block" data-lang="none">
+.github/actions/mon-action-js/
+  action.yml      # Descripteur de l'action
+  index.js        # Code principal
+  package.json    # Dépendances
+</div><p id="rzncz3_82">Voici un exemple concret : une action qui v&eacute;rifie si le titre d'une <code class="code" id="rzncz3_107">pull request</code> respecte la convention Conventional Commits.</p><p id="rzncz3_83">Le descripteur <code class="code" id="rzncz3_108">action.yml</code>:</p><div class="code-block" data-lang="yaml">
+# .github/actions/check-pr-title/action.yml
+name: 'Vérification du titre de PR'
+description: &gt;-
+  Vérifie que le titre de la PR respecte
+  la convention Conventional Commits.
+
+inputs:
+  allowed_types:
+    description: &gt;-
+      Types autorisés, séparés par des virgules
+    required: false
+    default: &gt;-
+      feat,fix,docs,style,refactor,test,chore
+
+outputs:
+  valid:
+    description: 'true si le titre est valide'
+  type:
+    description: 'Le type extrait du titre'
+
+runs:
+  using: 'node20'
+  main: 'index.js'
+</div><p id="rzncz3_85">Notez le <code class="code" id="rzncz3_109">using: 'node20'</code> qui indique &agrave; GitHub d'ex&eacute;cuter le fichier <code class="code" id="rzncz3_110">index.js</code> avec Node.js 20.</p><p id="rzncz3_86">Le fichier <code class="code" id="rzncz3_111">index.js</code>:</p><div class="code-block" data-lang="javascript">
+const core = require('@actions/core');
+const github = require('@actions/github');
+
+async function run() {
+    try {
+        // Lire les inputs
+        const allowedTypes = core
+            .getInput('allowed_types')
+            .split(',')
+            .map(t =&gt; t.trim());
+
+        // Récupérer le contexte de la PR
+        const pr = github.context.payload.pull_request;
+        if (!pr) {
+            core.setFailed(
+                'Cette action doit être utilisée '
+                + 'sur une pull_request.'
+            );
+            return;
+        }
+
+        const title = pr.title;
+        core.info(`Titre de la PR : ${title}`);
+
+        // Vérifier le format
+        const regex = /^(\w+)(\(.+\))?!?: .+$/;
+        const match = title.match(regex);
+
+        if (!match) {
+            core.setFailed(
+                `Le titre &quot;${title}&quot; ne respecte pas `
+                + 'le format Conventional Commits. '
+                + 'Format attendu : type(scope): desc'
+            );
+            return;
+        }
+
+        const type = match[1];
+        core.info(`Type détecté : ${type}`);
+
+        // Vérifier le type
+        if (!allowedTypes.includes(type)) {
+            core.setFailed(
+                `Type &quot;${type}&quot; non autorisé. `
+                + `Types valides : ${allowedTypes}`
+            );
+            return;
+        }
+
+        // Succès
+        core.setOutput('valid', 'true');
+        core.setOutput('type', type);
+        core.info('Titre de PR valide.');
+
+    } catch (error) {
+        core.setFailed(error.message);
+    }
+}
+
+run();
+</div><p id="rzncz3_88">Le <code class="code" id="rzncz3_112">package.json</code>:</p><div class="code-block" data-lang="json">
+{
+  &quot;name&quot;: &quot;check-pr-title&quot;,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;private&quot;: true,
+  &quot;main&quot;: &quot;index.js&quot;,
+  &quot;dependencies&quot;: {
+    &quot;@actions/core&quot;: &quot;^1.10.0&quot;,
+    &quot;@actions/github&quot;: &quot;^6.0.0&quot;
+  }
+}
+</div><p id="rzncz3_90">Plusieurs d&eacute;tails m&eacute;ritent votre attention. La fonction <code class="code" id="rzncz3_113">core.getInput()</code> lit la valeur d'un input d&eacute;clar&eacute; dans <code class="code" id="rzncz3_114">action.yml</code>. La fonction <code class="code" id="rzncz3_115">core.setFailed()</code> marque le step comme &eacute;chou&eacute; et affiche un message d'erreur. Et <code class="code" id="rzncz3_116">github.context.payload</code> donne acc&egrave;s aux donn&eacute;es de l'&eacute;v&eacute;nement d&eacute;clencheur, ici la <code class="code" id="rzncz3_117">pull request</code>.</p><aside class="prompt" data-type="warning" data-title="Un point important" id="rzncz3_91"><p id="rzncz3_118">Contrairement &agrave; un projet classique, <code class="code" id="rzncz3_119">GitHub Actions</code> n'ex&eacute;cute pas <code class="code" id="rzncz3_120">npm install</code> avant de lancer votre action. Le code doit donc &ecirc;tre autonome d&egrave;s le checkout. Deux approches sont possibles : soit vous commitez le dossier <code class="code" id="rzncz3_121">node_modules</code> directement dans le d&eacute;p&ocirc;t, soit vous compilez tout le code et ses d&eacute;pendances en un seul fichier avec un outil comme ncc. Sans l'une de ces deux solutions, l'action &eacute;chouera avec des erreurs de modules introuvables.</p></aside><div class="code-block" data-lang="bash">
+# Installer ncc (facultatif)
+npm install -g @vercel/ncc
+
+# ou bien pour une utilisation locale
+npm install --save-dev @vercel/ncc
+</div><div class="code-block" data-lang="bash">
+# Compiler avec ncc (recommandé)
+npx @vercel/ncc build index.js -o dist
+</div><p id="rzncz3_94">Dans ce cas, <code class="code" id="rzncz3_122">action.yml</code> pointe vers <code class="code" id="rzncz3_123">dist/index.js</code>:</p><div class="code-block" data-lang="yaml">
+runs:
+  using: 'node20'
+  main: 'dist/index.js'
+</div><svg aria-roledescription="sequence" role="graphics-document document" viewBox="-50 -10 905 794" style="max-width: 905px;" xmlns="http://www.w3.org/2000/svg" width="100%" id="mermaid"><g><rect class="actor actor-bottom" ry="3" rx="3" name="API" height="65" width="150" stroke="#666" fill="#eaeaea" y="708" x="655"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="740.5" x="730"><tspan dy="0" x="730">API GitHub</tspan></text></g><g><rect class="actor actor-bottom" ry="3" rx="3" name="A" height="65" width="150" stroke="#666" fill="#eaeaea" y="708" x="455"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="740.5" x="530"><tspan dy="0" x="530">Action JS</tspan></text></g><g><rect class="actor actor-bottom" ry="3" rx="3" name="GH" height="65" width="150" stroke="#666" fill="#eaeaea" y="708" x="255"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="740.5" x="330"><tspan dy="0" x="330">GitHub</tspan></text></g><g><rect class="actor actor-bottom" ry="3" rx="3" name="W" height="65" width="150" stroke="#666" fill="#eaeaea" y="708" x="0"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="740.5" x="75"><tspan dy="0" x="75">Workflow</tspan></text></g><g><line name="API" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="708" x2="730" y1="5" x1="730" id="actor1364"></line><g id="root-1364"><rect class="actor actor-top" ry="3" rx="3" name="API" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="655"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="730"><tspan dy="0" x="730">API GitHub</tspan></text></g></g><g><line name="A" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="708" x2="530" y1="5" x1="530" id="actor1363"></line><g id="root-1363"><rect class="actor actor-top" ry="3" rx="3" name="A" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="455"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="530"><tspan dy="0" x="530">Action JS</tspan></text></g></g><g><line name="GH" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="708" x2="330" y1="5" x1="330" id="actor1362"></line><g id="root-1362"><rect class="actor actor-top" ry="3" rx="3" name="GH" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="255"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="330"><tspan dy="0" x="330">GitHub</tspan></text></g></g><g><line name="W" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="708" x2="75" y1="5" x1="75" id="actor1361"></line><g id="root-1361"><rect class="actor actor-top" ry="3" rx="3" name="W" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="0"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="75"><tspan dy="0" x="75">Workflow</tspan></text></g></g><g></g><defs><symbol height="24" width="24" id="computer"><path d="M2 2v13h20v-13h-20zm18 11h-16v-9h16v9zm-10.228 6l.466-1h3.524l.467 1h-4.457zm14.228 3h-24l2-6h2.104l-1.33 4h18.45l-1.297-4h2.073l2 6zm-5-10h-14v-7h14v7z" transform="scale(.5)"></path></symbol></defs><defs><symbol clip-rule="evenodd" fill-rule="evenodd" id="database"><path d="M12.258.001l.256.004.255.005.253.008.251.01.249.012.247.015.246.016.242.019.241.02.239.023.236.024.233.027.231.028.229.031.225.032.223.034.22.036.217.038.214.04.211.041.208.043.205.045.201.046.198.048.194.05.191.051.187.053.183.054.18.056.175.057.172.059.168.06.163.061.16.063.155.064.15.066.074.033.073.033.071.034.07.034.069.035.068.035.067.035.066.035.064.036.064.036.062.036.06.036.06.037.058.037.058.037.055.038.055.038.053.038.052.038.051.039.05.039.048.039.047.039.045.04.044.04.043.04.041.04.04.041.039.041.037.041.036.041.034.041.033.042.032.042.03.042.029.042.027.042.026.043.024.043.023.043.021.043.02.043.018.044.017.043.015.044.013.044.012.044.011.045.009.044.007.045.006.045.004.045.002.045.001.045v17l-.001.045-.002.045-.004.045-.006.045-.007.045-.009.044-.011.045-.012.044-.013.044-.015.044-.017.043-.018.044-.02.043-.021.043-.023.043-.024.043-.026.043-.027.042-.029.042-.03.042-.032.042-.033.042-.034.041-.036.041-.037.041-.039.041-.04.041-.041.04-.043.04-.044.04-.045.04-.047.039-.048.039-.05.039-.051.039-.052.038-.053.038-.055.038-.055.038-.058.037-.058.037-.06.037-.06.036-.062.036-.064.036-.064.036-.066.035-.067.035-.068.035-.069.035-.07.034-.071.034-.073.033-.074.033-.15.066-.155.064-.16.063-.163.061-.168.06-.172.059-.175.057-.18.056-.183.054-.187.053-.191.051-.194.05-.198.048-.201.046-.205.045-.208.043-.211.041-.214.04-.217.038-.22.036-.223.034-.225.032-.229.031-.231.028-.233.027-.236.024-.239.023-.241.02-.242.019-.246.016-.247.015-.249.012-.251.01-.253.008-.255.005-.256.004-.258.001-.258-.001-.256-.004-.255-.005-.253-.008-.251-.01-.249-.012-.247-.015-.245-.016-.243-.019-.241-.02-.238-.023-.236-.024-.234-.027-.231-.028-.228-.031-.226-.032-.223-.034-.22-.036-.217-.038-.214-.04-.211-.041-.208-.043-.204-.045-.201-.046-.198-.048-.195-.05-.19-.051-.187-.053-.184-.054-.179-.056-.176-.057-.172-.059-.167-.06-.164-.061-.159-.063-.155-.064-.151-.066-.074-.033-.072-.033-.072-.034-.07-.034-.069-.035-.068-.035-.067-.035-.066-.035-.064-.036-.063-.036-.062-.036-.061-.036-.06-.037-.058-.037-.057-.037-.056-.038-.055-.038-.053-.038-.052-.038-.051-.039-.049-.039-.049-.039-.046-.039-.046-.04-.044-.04-.043-.04-.041-.04-.04-.041-.039-.041-.037-.041-.036-.041-.034-.041-.033-.042-.032-.042-.03-.042-.029-.042-.027-.042-.026-.043-.024-.043-.023-.043-.021-.043-.02-.043-.018-.044-.017-.043-.015-.044-.013-.044-.012-.044-.011-.045-.009-.044-.007-.045-.006-.045-.004-.045-.002-.045-.001-.045v-17l.001-.045.002-.045.004-.045.006-.045.007-.045.009-.044.011-.045.012-.044.013-.044.015-.044.017-.043.018-.044.02-.043.021-.043.023-.043.024-.043.026-.043.027-.042.029-.042.03-.042.032-.042.033-.042.034-.041.036-.041.037-.041.039-.041.04-.041.041-.04.043-.04.044-.04.046-.04.046-.039.049-.039.049-.039.051-.039.052-.038.053-.038.055-.038.056-.038.057-.037.058-.037.06-.037.061-.036.062-.036.063-.036.064-.036.066-.035.067-.035.068-.035.069-.035.07-.034.072-.034.072-.033.074-.033.151-.066.155-.064.159-.063.164-.061.167-.06.172-.059.176-.057.179-.056.184-.054.187-.053.19-.051.195-.05.198-.048.201-.046.204-.045.208-.043.211-.041.214-.04.217-.038.22-.036.223-.034.226-.032.228-.031.231-.028.234-.027.236-.024.238-.023.241-.02.243-.019.245-.016.247-.015.249-.012.251-.01.253-.008.255-.005.256-.004.258-.001.258.001zm-9.258 20.499v.01l.001.021.003.021.004.022.005.021.006.022.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.023.018.024.019.024.021.024.022.025.023.024.024.025.052.049.056.05.061.051.066.051.07.051.075.051.079.052.084.052.088.052.092.052.097.052.102.051.105.052.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.048.144.049.147.047.152.047.155.047.16.045.163.045.167.043.171.043.176.041.178.041.183.039.187.039.19.037.194.035.197.035.202.033.204.031.209.03.212.029.216.027.219.025.222.024.226.021.23.02.233.018.236.016.24.015.243.012.246.01.249.008.253.005.256.004.259.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.021.224-.024.22-.026.216-.027.212-.028.21-.031.205-.031.202-.034.198-.034.194-.036.191-.037.187-.039.183-.04.179-.04.175-.042.172-.043.168-.044.163-.045.16-.046.155-.046.152-.047.148-.048.143-.049.139-.049.136-.05.131-.05.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.053.083-.051.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.05.023-.024.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.023.01-.022.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.127l-.077.055-.08.053-.083.054-.085.053-.087.052-.09.052-.093.051-.095.05-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.045-.118.044-.12.043-.122.042-.124.042-.126.041-.128.04-.13.04-.132.038-.134.038-.135.037-.138.037-.139.035-.142.035-.143.034-.144.033-.147.032-.148.031-.15.03-.151.03-.153.029-.154.027-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.01-.179.008-.179.008-.181.006-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.006-.179-.008-.179-.008-.178-.01-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.027-.153-.029-.151-.03-.15-.03-.148-.031-.146-.032-.145-.033-.143-.034-.141-.035-.14-.035-.137-.037-.136-.037-.134-.038-.132-.038-.13-.04-.128-.04-.126-.041-.124-.042-.122-.042-.12-.044-.117-.043-.116-.045-.113-.045-.112-.046-.109-.047-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.05-.093-.052-.09-.051-.087-.052-.085-.053-.083-.054-.08-.054-.077-.054v4.127zm0-5.654v.011l.001.021.003.021.004.021.005.022.006.022.007.022.009.022.01.022.011.023.012.023.013.023.015.024.016.023.017.024.018.024.019.024.021.024.022.024.023.025.024.024.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.052.11.051.114.051.119.052.123.05.127.051.131.05.135.049.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.044.171.042.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.022.23.02.233.018.236.016.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.012.241-.015.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.048.139-.05.136-.049.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.051.051-.049.023-.025.023-.024.021-.025.02-.024.019-.024.018-.024.017-.024.015-.023.014-.023.013-.024.012-.022.01-.023.01-.023.008-.022.006-.022.006-.022.004-.021.004-.022.001-.021.001-.021v-4.139l-.077.054-.08.054-.083.054-.085.052-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.044-.118.044-.12.044-.122.042-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.035-.143.033-.144.033-.147.033-.148.031-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.009-.179.009-.179.007-.181.007-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.007-.179-.007-.179-.009-.178-.009-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.031-.146-.033-.145-.033-.143-.033-.141-.035-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.04-.126-.041-.124-.042-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.051-.093-.051-.09-.051-.087-.053-.085-.052-.083-.054-.08-.054-.077-.054v4.139zm0-5.666v.011l.001.02.003.022.004.021.005.022.006.021.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.024.018.023.019.024.021.025.022.024.023.024.024.025.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.051.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.043.171.043.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.021.23.02.233.018.236.017.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.013.241-.014.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.049.139-.049.136-.049.131-.051.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.049.023-.025.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.022.01-.023.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.153l-.077.054-.08.054-.083.053-.085.053-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.048-.105.048-.106.048-.109.046-.111.046-.114.046-.115.044-.118.044-.12.043-.122.043-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.034-.143.034-.144.033-.147.032-.148.032-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.024-.161.024-.162.023-.163.023-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.01-.178.01-.179.009-.179.007-.181.006-.182.006-.182.004-.184.003-.184.001-.185.001-.185-.001-.184-.001-.184-.003-.182-.004-.182-.006-.181-.006-.179-.007-.179-.009-.178-.01-.176-.01-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.023-.162-.023-.161-.024-.159-.024-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.032-.146-.032-.145-.033-.143-.034-.141-.034-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.041-.126-.041-.124-.041-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.048-.105-.048-.102-.048-.1-.05-.097-.049-.095-.051-.093-.051-.09-.052-.087-.052-.085-.053-.083-.053-.08-.054-.077-.054v4.153zm8.74-8.179l-.257.004-.254.005-.25.008-.247.011-.244.012-.241.014-.237.016-.233.018-.231.021-.226.022-.224.023-.22.026-.216.027-.212.028-.21.031-.205.032-.202.033-.198.034-.194.036-.191.038-.187.038-.183.04-.179.041-.175.042-.172.043-.168.043-.163.045-.16.046-.155.046-.152.048-.148.048-.143.048-.139.049-.136.05-.131.05-.126.051-.123.051-.118.051-.114.052-.11.052-.106.052-.101.052-.096.052-.092.052-.088.052-.083.052-.079.052-.074.051-.07.052-.065.051-.06.05-.056.05-.051.05-.023.025-.023.024-.021.024-.02.025-.019.024-.018.024-.017.023-.015.024-.014.023-.013.023-.012.023-.01.023-.01.022-.008.022-.006.023-.006.021-.004.022-.004.021-.001.021-.001.021.001.021.001.021.004.021.004.022.006.021.006.023.008.022.01.022.01.023.012.023.013.023.014.023.015.024.017.023.018.024.019.024.02.025.021.024.023.024.023.025.051.05.056.05.06.05.065.051.07.052.074.051.079.052.083.052.088.052.092.052.096.052.101.052.106.052.11.052.114.052.118.051.123.051.126.051.131.05.136.05.139.049.143.048.148.048.152.048.155.046.16.046.163.045.168.043.172.043.175.042.179.041.183.04.187.038.191.038.194.036.198.034.202.033.205.032.21.031.212.028.216.027.22.026.224.023.226.022.231.021.233.018.237.016.241.014.244.012.247.011.25.008.254.005.257.004.26.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.022.224-.023.22-.026.216-.027.212-.028.21-.031.205-.032.202-.033.198-.034.194-.036.191-.038.187-.038.183-.04.179-.041.175-.042.172-.043.168-.043.163-.045.16-.046.155-.046.152-.048.148-.048.143-.048.139-.049.136-.05.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.05.051-.05.023-.025.023-.024.021-.024.02-.025.019-.024.018-.024.017-.023.015-.024.014-.023.013-.023.012-.023.01-.023.01-.022.008-.022.006-.023.006-.021.004-.022.004-.021.001-.021.001-.021-.001-.021-.001-.021-.004-.021-.004-.022-.006-.021-.006-.023-.008-.022-.01-.022-.01-.023-.012-.023-.013-.023-.014-.023-.015-.024-.017-.023-.018-.024-.019-.024-.02-.025-.021-.024-.023-.024-.023-.025-.051-.05-.056-.05-.06-.05-.065-.051-.07-.052-.074-.051-.079-.052-.083-.052-.088-.052-.092-.052-.096-.052-.101-.052-.106-.052-.11-.052-.114-.052-.118-.051-.123-.051-.126-.051-.131-.05-.136-.05-.139-.049-.143-.048-.148-.048-.152-.048-.155-.046-.16-.046-.163-.045-.168-.043-.172-.043-.175-.042-.179-.041-.183-.04-.187-.038-.191-.038-.194-.036-.198-.034-.202-.033-.205-.032-.21-.031-.212-.028-.216-.027-.22-.026-.224-.023-.226-.022-.231-.021-.233-.018-.237-.016-.241-.014-.244-.012-.247-.011-.25-.008-.254-.005-.257-.004-.26-.001-.26.001z" transform="scale(.5)"></path></symbol></defs><defs><symbol height="24" width="24" id="clock"><path d="M12 2c5.514 0 10 4.486 10 10s-4.486 10-10 10-10-4.486-10-10 4.486-10 10-10zm0-2c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.848 12.459c.202.038.202.333.001.372-1.907.361-6.045 1.111-6.547 1.111-.719 0-1.301-.582-1.301-1.301 0-.512.77-5.447 1.125-7.445.034-.192.312-.181.343.014l.985 6.238 5.394 1.011z" transform="scale(.5)"></path></symbol></defs><defs><marker orient="auto-start-reverse" markerHeight="12" markerWidth="12" markerUnits="userSpaceOnUse" refY="5" refX="7.9" id="arrowhead"><path d="M -1 0 L 10 5 L 0 10 z"></path></marker></defs><defs><marker refY="4.5" refX="4" orient="auto" markerHeight="8" markerWidth="15" id="crosshead"><path style="stroke-dasharray: 0, 0;" d="M 1,2 L 6,7 M 6,2 L 1,7" stroke-width="1pt" stroke="#000000" fill="none"></path></marker></defs><defs><marker orient="auto" markerHeight="28" markerWidth="20" refY="7" refX="15.5" id="filled-head"><path d="M 18,7 L9,13 L14,7 L9,1 Z"></path></marker></defs><defs><marker orient="auto" markerHeight="40" markerWidth="60" refY="15" refX="15" id="sequencenumber"><circle r="6" cy="15" cx="15"></circle></marker></defs><g><line class="loopLine" y2="346" x2="644.5" y1="346" x1="64"></line><line class="loopLine" y2="688" x2="644.5" y1="346" x1="644.5"></line><line class="loopLine" y2="688" x2="644.5" y1="688" x1="64"></line><line class="loopLine" y2="688" x2="64" y1="346" x1="64"></line><line style="stroke-dasharray: 3, 3;" class="loopLine" y2="522" x2="644.5" y1="522" x1="64"></line><polygon class="labelBox" points="64,346 114,346 114,359 105.6,366 64,366"></polygon><text style="font-size: 16px; font-weight: 400;" class="labelText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="359" x="89">alt</text><text style="font-size: 16px; font-weight: 400;" class="loopText" text-anchor="middle" y="364" x="379.25"><tspan x="379.25">[Titre valide]</tspan></text><text style="font-size: 16px; font-weight: 400;" class="loopText" text-anchor="middle" y="540" x="354.25">[Titre invalide]</text></g><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="80" x="201">Événement pull_request</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="113" x2="326" y1="113" x1="76"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="128" x="429">Exécute index.js</text><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="147" x="429">avec inputs</text><line style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="180" x2="526" y1="180" x1="331"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="195" x="531">core.getInput()</text><path style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" d="M 531,228 C 591,218 591,258 531,248"></path><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="273" x="531">Analyse du titre PR</text><path style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" d="M 531,306 C 591,296 591,336 531,326"></path><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="396" x="531">core.setOutput('valid','true')</text><path style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" d="M 531,429 C 591,419 591,459 531,449"></path><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="474" x="304">Step réussi</text><line style="stroke-dasharray: 3, 3; fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine1" y2="507" x2="79" y1="507" x1="529"></line><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="567" x="531">core.setFailed(message)</text><path style="fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine0" d="M 531,600 C 591,590 591,630 531,620"></path><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="645" x="304">Step échoué</text><line style="stroke-dasharray: 3, 3; fill: none;" marker-end="url(#arrowhead)" stroke="none" stroke-width="2" class="messageLine1" y2="678" x2="79" y1="678" x1="529"></line></svg><p id="rzncz3_97"><span class="control" id="rzncz3_124">Aborescence de stockage des actions javascript</span>:</p><div class="code-block" data-lang="none">
+.github/
+├── actions/
+│   ├── mon-action/
+│   │   ├── action.yml
+│   │   ├── index.js
+│   │   ├── package.json
+│   │   └── dist/
+│   │       └── index.js
+│   └── mon-autre-action/
+│       ├── action.yml
+│       ├── index.js
+│       ├── package.json
+│       └── dist/
+│           └── index.js
+└── workflows/
+    └── ci.yml
+</div><section class="chapter"><h3 id="exemple-pratique-action-js" data-toc="exemple-pratique-action-js">Exemple pratique</h3><p id="rzncz3_125">Utilisons l'action <code class="code" id="rzncz3_128">check-pr-title</code> dans un workflow :</p><div class="code-block" data-lang="yaml">
+# .github/workflows/pr-checks.yml
+name: Vérifications PR
+
+on:
+  pull_request:
+    types: [ opened, edited, synchronize ]
+    branches: [ main ]
+
+jobs:
+  check-title:
+    name: Titre de la PR
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Vérifier le titre
+        id: title-check
+        uses: ./.github/actions/check-pr-title
+        with:
+          allowed_types: &gt;-
+            feat,fix,docs,refactor,test,chore
+
+      - name: Afficher le type
+        if: success()
+        run: &gt;-
+          echo &quot;Type détecté :
+          ${{ steps.title-check.outputs.type }}&quot;
+</div><p id="rzncz3_127">Remarquez le d&eacute;clencheur <code class="code" id="rzncz3_129">types: [opened, edited, synchronize]</code>. Le type <code class="code" id="rzncz3_130">edited</code> est crucial ici : il permet de relancer la v&eacute;rification quand l'auteur corrige le titre de sa PR apr&egrave;s un premier &eacute;chec.</p></section><section class="chapter"><h3 id="exercice-2" data-toc="exercice-2">Exercice 2</h3><p id="rzncz3_131">Cr&eacute;ez une action JavaScript <code class="code" id="rzncz3_135">comment-summary</code> qui :</p><ol class="list _decimal" id="rzncz3_132" type="1"><li class="list__item" id="rzncz3_136"><p id="rzncz3_140">S'ex&eacute;cute sur un &eacute;v&eacute;nement <code class="code" id="rzncz3_141">pull_request</code></p></li><li class="list__item" id="rzncz3_137"><p id="rzncz3_142">Lit un input <code class="code" id="rzncz3_143">message</code> contenant du texte Markdown</p></li><li class="list__item" id="rzncz3_138"><p id="rzncz3_144">Poste un commentaire sur la PR avec ce message</p></li><li class="list__item" id="rzncz3_139"><p id="rzncz3_145">Si un commentaire de cette action existe d&eacute;j&agrave; (identifi&eacute; par un marqueur HTML <code class="code" id="rzncz3_146">&lt;!-- action-summary --&gt;</code>), le met &agrave; jour au lieu d'en cr&eacute;er un nouveau</p></li></ol><p id="rzncz3_133">Indication : utilisez <code class="code" id="rzncz3_147">github.getOctokit()</code> pour obtenir un client API, puis les endpoints <code class="code" id="rzncz3_148">issues.listComments</code> et <code class="code" id="rzncz3_149">issues.createComment</code> ou <code class="code" id="rzncz3_150">issues.updateComment</code>.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h4 id="correction-exercice-2" data-toc="correction-exercice-2">Correction exercice 2</h4></div><div class="collapse__content"><p id="rzncz3_151">Le fichier <code class="code" id="rzncz3_157">action.yml</code>:</p><div class="code-block" data-lang="yaml">
+# .github/actions/comment-summary/action.yml
+name: 'Commentaire de résumé'
+description: &gt;-
+  Poste ou met à jour un commentaire
+  de résumé sur une PR.
+
+inputs:
+  message:
+    description: 'Contenu Markdown du commentaire'
+    required: true
+  github_token:
+    description: 'Token GitHub pour l API'
+    required: true
+
+runs:
+  using: 'node20'
+  main: 'index.js'
+</div><p id="rzncz3_153">Le fichier <code class="code" id="rzncz3_158">index.js</code>:</p><div class="code-block" data-lang="javascript">
+const core = require('@actions/core');
+const github = require('@actions/github');
+
+const MARKER = '&lt;!-- action-summary --&gt;';
+
+async function run() {
+    try {
+        const message = core.getInput('message');
+        const token = core.getInput('github_token');
+        const octokit = github.getOctokit(token);
+
+        const {owner, repo} = github.context.repo;
+        const prNumber =
+            github.context.payload.pull_request.number;
+
+        const body = `${MARKER}\n${message}`;
+
+        // Chercher un commentaire existant
+        const {data: comments} =
+            await octokit.rest.issues.listComments({
+                owner,
+                repo,
+                issue_number: prNumber,
+            });
+
+        const existing = comments.find(
+            c =&gt; c.body &amp;&amp; c.body.includes(MARKER)
+        );
+
+        if (existing) {
+            // Mettre à jour
+            await octokit.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body,
+            });
+            core.info('Commentaire mis à jour.');
+        } else {
+            // Créer
+            await octokit.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: prNumber,
+                body,
+            });
+            core.info('Commentaire créé.');
+        }
+    } catch (error) {
+        core.setFailed(error.message);
+    }
+}
+
+run();
+</div><p id="rzncz3_155"><span class="control" id="rzncz3_159">Points cl&eacute;s :</span></p><ol class="list _decimal" id="rzncz3_156" type="1"><li class="list__item" id="rzncz3_160"><p id="rzncz3_163">Le marqueur HTML <code class="code" id="rzncz3_164">&lt;!-- action-summary --&gt;</code> est invisible dans le rendu Markdown mais d&eacute;tectable dans le texte brut. C'est un pattern classique pour identifier les commentaires automatiques.</p></li><li class="list__item" id="rzncz3_161"><p id="rzncz3_165">L'API GitHub traite les commentaires de PR via l'endpoint <code class="code" id="rzncz3_166">issues</code> (une PR est techniquement une issue).</p></li><li class="list__item" id="rzncz3_162"><p id="rzncz3_167">Le <code class="code" id="rzncz3_168">github_token</code> est pass&eacute; en input plut&ocirc;t que lu directement depuis <code class="code" id="rzncz3_169">secrets.GITHUB_TOKEN</code> car une action ne peut pas acc&eacute;der aux secrets du workflow. C'est le workflow appelant qui lui transmet le token.</p></li></ol></div></div></section></section></section><section class="chapter"><h2 id="cr-er-une-action-docker" data-toc="cr-er-une-action-docker">Cr&eacute;er une action Docker</h2><p id="rzncz3_170">Quand faut-il recourir &agrave; une action Docker ? La question se pose quand votre action n&eacute;cessite un outil qui n'est pas disponible sur les runners GitHub, ou quand vous avez besoin d'un environnement parfaitement contr&ocirc;l&eacute; et reproductible.</p><p id="rzncz3_171">Prenons un exemple concret : vous souhaitez ex&eacute;cuter un outil d'analyse de s&eacute;curit&eacute; &eacute;crit en Python, avec des d&eacute;pendances syst&egrave;me pr&eacute;cises. Plut&ocirc;t que d'installer tout cela via des commandes <code class="code" id="rzncz3_188">apt-get</code> et <code class="code" id="rzncz3_189">pip</code> dans vos steps (fragile et lent), vous encapsulez le tout dans une image Docker.</p><p id="rzncz3_172">La structure d'une action Docker :</p><div class="code-block" data-lang="none">
+.github/
+└── actions/
+    └── security-check/
+        ├── action.yml
+        ├── Dockerfile
+        └── entrypoint.sh
+</div><p id="rzncz3_174">Le descripteur <code class="code" id="rzncz3_190">action.yml</code>:</p><div class="code-block" data-lang="yaml">
+# .github/actions/security-check/action.yml
+name: 'Vérification de sécurité'
+description: &gt;-
+  Analyse les dépendances du projet
+  avec un outil dédié.
+
+inputs:
+  severity:
+    description: &gt;-
+      Seuil de sévérité (low, medium, high,
+      critical)
+    required: false
+    default: 'high'
+  output_format:
+    description: 'Format du rapport (json, table)'
+    required: false
+    default: 'table'
+
+outputs:
+  vulnerabilities_found:
+    description: 'Nombre de vulnérabilités'
+  report_path:
+    description: 'Chemin du rapport généré'
+
+runs:
+  using: 'docker'
+  image: 'Dockerfile'
+  args:
+    - ${{ inputs.severity }}
+    - ${{ inputs.output_format }}
+</div><p id="rzncz3_176">Le <code class="code" id="rzncz3_191">Dockerfile</code>:</p><div class="code-block" data-lang="dockerfile">
+FROM python:3.12-slim
+
+RUN pip install --no-cache-dir safety==3.2.0
+
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+ENTRYPOINT [&quot;/entrypoint.sh&quot;]
+</div><p id="rzncz3_178">Le script <code class="code" id="rzncz3_192">entrypoint.sh</code>:</p><div class="code-block" data-lang="bash">
+#!/bin/bash
+set -euo pipefail
+
+SEVERITY=&quot;$1&quot;
+FORMAT=&quot;$2&quot;
+
+echo &quot;Analyse avec seuil : $SEVERITY&quot;
+echo &quot;Format de sortie : $FORMAT&quot;
+
+# Exécuter l'analyse
+safety check \
+  --output &quot;$FORMAT&quot; \
+  &gt; /tmp/report.txt 2&gt;&amp;1 || true
+
+# Compter les vulnérabilités
+COUNT=$(grep -c &quot;vulnerability&quot; \
+  /tmp/report.txt || echo &quot;0&quot;)
+
+# Écrire les outputs
+echo &quot;vulnerabilities_found=$COUNT&quot; \
+  &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
+echo &quot;report_path=/tmp/report.txt&quot; \
+  &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
+
+# Afficher le rapport
+cat /tmp/report.txt
+
+# Échouer si des vulnérabilités sont trouvées
+if [ &quot;$COUNT&quot; -gt &quot;0&quot; ]; then
+  echo &quot;::warning::$COUNT vulnérabilité(s)&quot;
+  if [ &quot;$SEVERITY&quot; = &quot;critical&quot; ] &amp;&amp; \
+     grep -q &quot;critical&quot; /tmp/report.txt; then
+    echo &quot;::error::Vulnérabilités critiques&quot;
+    exit 1
+  fi
+fi
+</div><aside class="prompt" data-type="tip" data-title="Un peu d'histoire" id="rzncz3_180"><p id="rzncz3_193">La fin d'un <code class="code" id="rzncz3_194">if</code> en bash est <code class="code" id="rzncz3_195">fi</code>. Non, les d&eacute;veloppeurs du shell Bourne n'&eacute;taient pas francophones, ils ont simplement trouv&eacute; int&eacute;ressant que la fermeture d'un bloc soit constitu&eacute; de l'instruction invers&eacute;e. Dans le cas du <code class="code" id="rzncz3_196">if</code>, c'est agr&eacute;able, &ccedil;a l'est moins pour <code class="code" id="rzncz3_197">esac</code> qui ferme une instruction <code class="code" id="rzncz3_198">case</code>.</p></aside><p id="rzncz3_181">Plusieurs &eacute;l&eacute;ments distinguent l'action Docker des autres types. Le <code class="code" id="rzncz3_199">using: 'docker'</code> indique &agrave; GitHub de construire l'image &agrave; partir du Dockerfile, puis d'ex&eacute;cuter le conteneur. Les inputs sont transmis au conteneur via la directive <code class="code" id="rzncz3_200">args</code> et re&ccedil;us comme arguments positionnels dans le script d'entr&eacute;e (<code class="code" id="rzncz3_201">$1</code>, <code class="code" id="rzncz3_202">$2</code>, etc.). Le script peut &eacute;crire dans <code class="code" id="rzncz3_203">$GITHUB_OUTPUT</code> car GitHub monte ce fichier dans le conteneur.</p><p id="rzncz3_182">Le principal inconv&eacute;nient est le temps de d&eacute;marrage. &Agrave; chaque ex&eacute;cution, GitHub doit construire l'image Docker (sauf si elle est mise en cache). Pour les images l&eacute;g&egrave;res, cela ajoute 20 &agrave; 60 secondes. Pour les images lourdes, cela peut prendre plusieurs minutes.</p><p id="rzncz3_183">Une alternative est de r&eacute;f&eacute;rencer une image pr&eacute;-construite depuis un registre :</p><div class="code-block" data-lang="yaml">
+runs:
+  using: 'docker'
+  image: 'docker://ghcr.io/mon-org/security-check:v1'
+  args:
+    - ${{ inputs.severity }}
+</div><p id="rzncz3_185">Cette approche supprime le temps de build au prix d'une &eacute;tape de publication pr&eacute;alable de l'image.</p><svg aria-roledescription="flowchart-v2" role="graphics-document document" viewBox="0 0 356.03125 977.671875" height="977.671875" class="flowchart" xmlns="http://www.w3.org/2000/svg" width="356.03125" id="mermaid"><g><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="4.5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="11" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="-1" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="12" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="-1" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_A_B_0" d="M180.211,86L180.211,90.167C180.211,94.333,180.211,102.667,180.253,108.958C180.294,115.25,180.378,119.5,180.448,123.083C180.518,126.667,180.575,129.584,180.604,131.042L180.633,132.501"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_B_C_1" d="M142.998,268.459L132.949,280.827C122.899,293.196,102.801,317.934,92.752,333.386C82.703,348.839,82.703,355.005,82.703,360.505C82.703,366.005,82.703,370.839,82.703,373.255L82.703,375.672"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_B_D_2" d="M218.424,268.459L228.307,280.827C238.189,293.196,257.954,317.934,267.836,333.386C277.719,348.839,277.719,355.005,277.719,360.505C277.719,366.005,277.719,370.839,277.719,373.255L277.719,375.672"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_C_E_3" d="M82.703,457.672L82.703,461.839C82.703,466.005,82.703,474.339,85.877,480.589C89.051,486.839,95.399,491.005,101.19,494.806C106.981,498.607,112.215,502.042,114.831,503.759L117.448,505.477"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_D_E_4" d="M277.719,457.672L277.719,461.839C277.719,466.005,277.719,474.339,274.545,480.589C271.371,486.839,265.022,491.005,259.232,494.806C253.441,498.607,248.207,502.042,245.591,503.759L242.974,505.477"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_E_F_5" d="M180.211,585.672L180.211,589.839C180.211,594.005,180.211,602.339,180.211,608.589C180.211,614.839,180.211,619.005,180.211,622.505C180.211,626.005,180.211,628.839,180.211,630.255L180.211,631.672"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_F_G_6" d="M180.211,713.672L180.211,717.839C180.211,722.005,180.211,730.339,180.211,736.589C180.211,742.839,180.211,747.005,180.211,750.505C180.211,754.005,180.211,756.839,180.211,758.255L180.211,759.672"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_G_H_7" d="M180.211,841.672L180.211,845.839C180.211,850.005,180.211,858.339,180.211,864.589C180.211,870.839,180.211,875.005,180.211,878.505C180.211,882.005,180.211,884.839,180.211,886.255L180.211,887.672"></path></g><g class="edgeLabels"><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g transform="translate(82.703125, 342.671875)" class="edgeLabel"><g transform="translate(-36.75, -12)" class="label"><foreignObject height="24" width="73.5"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>Dockerfile</p></span></div></foreignObject></g></g><g transform="translate(277.71875, 342.671875)" class="edgeLabel"><g transform="translate(-44.5078125, -12)" class="label"><foreignObject height="24" width="89.015625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>docker://...</p></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(180.2109375, 47)" id="flowchart-A-24603" class="node default"><rect height="78" width="170.71875" y="-39" x="-85.359375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-55.359375, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="110.71875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>GitHub détecte<br>using: docker</p></span></div></foreignObject></g></g><g transform="translate(180.2109375, 220.8359375)" id="flowchart-B-24604" class="node default"><polygon transform="translate(-84.8359375,84.8359375)" class="label-container" points="84.8359375,0 169.671875,-84.8359375 84.8359375,-169.671875 0,-84.8359375"></polygon><g transform="translate(-45.8359375, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="91.671875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Image locale<br>ou distante ?</p></span></div></foreignObject></g></g><g transform="translate(82.703125, 418.671875)" id="flowchart-C-24606" class="node default"><rect height="78" width="149.40625" y="-39" x="-74.703125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-44.703125, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="89.40625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>docker build<br>(20-60s+)</p></span></div></foreignObject></g></g><g transform="translate(277.71875, 418.671875)" id="flowchart-D-24608" class="node default"><rect height="78" width="140.625" y="-39" x="-70.3125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-40.3125, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="80.625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>docker pull<br>(5-15s)</p></span></div></foreignObject></g></g><g transform="translate(180.2109375, 546.671875)" id="flowchart-E-24610" class="node default"><rect height="78" width="177.25" y="-39" x="-88.625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-58.625, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="117.25"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>docker run<br>avec args et env</p></span></div></foreignObject></g></g><g transform="translate(180.2109375, 674.671875)" id="flowchart-F-24614" class="node default"><rect height="78" width="185.203125" y="-39" x="-92.6015625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-62.6015625, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="125.203125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Entrypoint reçoit<br>les inputs en args</p></span></div></foreignObject></g></g><g transform="translate(180.2109375, 802.671875)" id="flowchart-G-24616" class="node default"><rect height="78" width="182.203125" y="-39" x="-91.1015625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-61.1015625, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="122.203125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Script écrit dans<br>GITHUB_OUTPUT</p></span></div></foreignObject></g></g><g transform="translate(180.2109375, 930.671875)" id="flowchart-H-24618" class="node default"><rect height="78" width="201.21875" y="-39" x="-100.609375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-70.609375, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="141.21875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Outputs disponibles<br>dans le workflow</p></span></div></foreignObject></g></g></g></g></g></svg><section class="chapter"><h3 id="exercice-3" data-toc="exercice-3">Exercice 3</h3><p id="rzncz3_204">Cr&eacute;ez une action Docker <code class="code" id="rzncz3_208">markdown-lint</code> qui :</p><ol class="list _decimal" id="rzncz3_205" type="1"><li class="list__item" id="rzncz3_209"><p id="rzncz3_214">Utilise une image bas&eacute;e sur <code class="code" id="rzncz3_215">node:20-alpine</code></p></li><li class="list__item" id="rzncz3_210"><p id="rzncz3_216">Installe <code class="code" id="rzncz3_217">markdownlint-cli</code> globalement</p></li><li class="list__item" id="rzncz3_211"><p id="rzncz3_218">Accepte un input <code class="code" id="rzncz3_219">config_path</code> (chemin vers un fichier de configuration <code class="code" id="rzncz3_220">.markdownlint.json</code>, d&eacute;faut : <code class="code" id="rzncz3_221">.</code>)</p></li><li class="list__item" id="rzncz3_212"><p id="rzncz3_222">Accepte un input <code class="code" id="rzncz3_223">files</code> (pattern glob des fichiers &agrave; analyser, d&eacute;faut : <code class="code" id="rzncz3_224">'**/*.md'</code>)</p></li><li class="list__item" id="rzncz3_213"><p id="rzncz3_225">Ex&eacute;cute le lint et &eacute;choue si des erreurs sont trouv&eacute;es</p></li></ol><p id="rzncz3_206">&Eacute;crivez les trois fichiers : <code class="code" id="rzncz3_226">action.yml</code>, <code class="code" id="rzncz3_227">Dockerfile</code> et <code class="code" id="rzncz3_228">entrypoint.sh</code>.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h4 id="correction-exercice-3" data-toc="correction-exercice-3">Correction exercice 3</h4></div><div class="collapse__content"><p id="rzncz3_229">Le fichier <code class="code" id="rzncz3_237">action.yml</code>:</p><div class="code-block" data-lang="yaml">
+# .github/actions/markdown-lint/action.yml
+name: 'Lint Markdown'
+description: 'Vérifie la qualité des fichiers MD'
+
+inputs:
+  config_path:
+    description: 'Chemin de la configuration'
+    required: false
+    default: '.'
+  files:
+    description: 'Pattern des fichiers à analyser'
+    required: false
+    default: '**/*.md'
+
+runs:
+  using: 'docker'
+  image: 'Dockerfile'
+  args:
+    - ${{ inputs.config_path }}
+    - ${{ inputs.files }}
+</div><p id="rzncz3_231">Le <code class="code" id="rzncz3_238">Dockerfile</code>:</p><div class="code-block" data-lang="dockerfile">
+FROM node:20-alpine
+
+RUN npm install -g markdownlint-cli@0.41.0
+
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+ENTRYPOINT [&quot;/entrypoint.sh&quot;]
+</div><p id="rzncz3_233">Le script <code class="code" id="rzncz3_239">entrypoint.sh</code>:</p><div class="code-block" data-lang="bash">
+#!/bin/sh
+set -e
+
+CONFIG_PATH=&quot;$1&quot;
+FILES=&quot;$2&quot;
+
+echo &quot;Configuration : $CONFIG_PATH&quot;
+echo &quot;Fichiers : $FILES&quot;
+
+# Construire la commande
+CMD=&quot;markdownlint&quot;
+
+if [ -f &quot;$CONFIG_PATH/.markdownlint.json&quot; ]; then
+  CMD=&quot;$CMD -c $CONFIG_PATH/.markdownlint.json&quot;
+fi
+
+# Exécuter le lint
+# shellcheck disable=SC2086
+$CMD $FILES
+</div><p id="rzncz3_235"><span class="control" id="rzncz3_240">Points importants :</span></p><ol class="list _decimal" id="rzncz3_236" type="1"><li class="list__item" id="rzncz3_241"><p id="rzncz3_245">L'image <code class="code" id="rzncz3_246">node:20-alpine</code> est tr&egrave;s l&eacute;g&egrave;re (environ 180 Mo), ce qui r&eacute;duit le temps de build.</p></li><li class="list__item" id="rzncz3_242"><p id="rzncz3_247">La version de <code class="code" id="rzncz3_248">markdownlint-cli</code> est &eacute;pingl&eacute;e (<code class="code" id="rzncz3_249">0.41.0</code>) pour garantir la reproductibilit&eacute;.</p></li><li class="list__item" id="rzncz3_243"><p id="rzncz3_250">Le shebang utilise <code class="code" id="rzncz3_251">/bin/sh</code> car Alpine n'inclut pas bash par d&eacute;faut. Si vous avez besoin de bash, ajoutez <code class="code" id="rzncz3_252">RUN apk add --no-cache bash</code> dans le Dockerfile.</p></li><li class="list__item" id="rzncz3_244"><p id="rzncz3_253">Le <code class="code" id="rzncz3_254">set -e</code> fait &eacute;chouer le script d&egrave;s qu'une commande retourne un code non nul. Si <code class="code" id="rzncz3_255">markdownlint</code> trouve des erreurs, le script &eacute;choue et le step est marqu&eacute; en &eacute;chec.</p></li></ol></div></div></section></section></section><section class="chapter"><h2 id="bonnes-pratiques-pour-les-actions-personnalis-es" data-toc="bonnes-pratiques-pour-les-actions-personnalis-es">Bonnes pratiques pour les actions personnalis&eacute;es</h2><p id="rzncz3_256">Quel que soit le type d'action que vous choisissez, certaines r&egrave;gles s'appliquent universellement. Voici les pratiques qui distinguent une action amateur d'une action professionnelle.</p><p id="rzncz3_257"><span class="control" id="rzncz3_262">Documenter syst&eacute;matiquement.</span> Chaque action doit avoir un fichier README &agrave; c&ocirc;t&eacute; de son <code class="code" id="rzncz3_263">action.yml</code>. Ce README d&eacute;crit ce que fait l'action, ses inputs et outputs, et au moins un exemple d'utilisation. Vos coll&egrave;gues (et votre futur vous) vous remercieront.</p><p id="rzncz3_258"><span class="control" id="rzncz3_264">Tester avant de d&eacute;ployer.</span> Cr&eacute;ez un workflow d&eacute;di&eacute; au test de votre action. Ce workflow l'appelle avec diff&eacute;rentes combinaisons d'inputs et v&eacute;rifie que les outputs sont corrects. C'est le m&ecirc;me principe que les tests unitaires pour du code applicatif.</p><p id="rzncz3_259"><span class="control" id="rzncz3_265">Versionner proprement.</span> Si votre action est partag&eacute;e entre plusieurs d&eacute;p&ocirc;ts, publiez-la dans un d&eacute;p&ocirc;t d&eacute;di&eacute; avec des tags s&eacute;mantiques. Les utilisateurs pourront alors l'appeler avec <code class="code" id="rzncz3_266">uses: mon-org/mon-action@v1</code> et b&eacute;n&eacute;ficier de mises &agrave; jour r&eacute;trocompatibles.</p><p id="rzncz3_260"><span class="control" id="rzncz3_267">G&eacute;rer les erreurs avec &eacute;l&eacute;gance.</span> Ne laissez jamais une action &eacute;chouer silencieusement. Utilisez <code class="code" id="rzncz3_268">core.setFailed()</code> en JavaScript, <code class="code" id="rzncz3_269">exit 1</code> dans les scripts shell, et les commandes workflow <code class="code" id="rzncz3_270">::error::</code> pour fournir des messages d'erreur exploitables.</p><p id="rzncz3_261"><span class="control" id="rzncz3_271">Minimiser les permissions.</span> Si votre action n'a pas besoin d'&eacute;crire dans le d&eacute;p&ocirc;t, ne demandez pas l'acc&egrave;s en &eacute;criture. Documentez les permissions requises dans le README.</p></section><section class="chapter"><h2 id="exercice-final" data-toc="exercice-final">Exercice final</h2><p id="rzncz3_272">Vous devez cr&eacute;er un petit &eacute;cosyst&egrave;me de trois actions pour un projet Node.js :</p><ol class="list _decimal" id="rzncz3_273" type="1"><li class="list__item" id="rzncz3_276"><p id="rzncz3_279">Une <span class="control" id="rzncz3_280">action composite</span> <code class="code" id="rzncz3_281">setup-node-project</code> qui installe Node.js, restaure le cache et installe les d&eacute;pendances. Elle accepte <code class="code" id="rzncz3_282">node_version</code> et <code class="code" id="rzncz3_283">working_directory</code> en inputs.</p></li><li class="list__item" id="rzncz3_277"><p id="rzncz3_284">Une <span class="control" id="rzncz3_286">action JavaScript</span> <code class="code" id="rzncz3_287">pr-size-label</code> qui :</p><ul class="list _bullet" id="rzncz3_285"><li class="list__item" id="rzncz3_288"><p id="rzncz3_291">Calcule le nombre de lignes ajout&eacute;es et supprim&eacute;es dans la PR (via <code class="code" id="rzncz3_292">github.context.payload.pull_request.additions</code> et <code class="code" id="rzncz3_293">deletions</code>)</p></li><li class="list__item" id="rzncz3_289"><p id="rzncz3_294">Ajoute un label de taille sur la PR : <code class="code" id="rzncz3_295">size/S</code> (moins de 50 lignes chang&eacute;es), <code class="code" id="rzncz3_296">size/M</code> (50-200), <code class="code" id="rzncz3_297">size/L</code> (200-500), ou <code class="code" id="rzncz3_298">size/XL</code> (plus de 500)</p></li><li class="list__item" id="rzncz3_290"><p id="rzncz3_299">Expose un output <code class="code" id="rzncz3_300">size_label</code> avec le label attribu&eacute;</p></li></ul></li><li class="list__item" id="rzncz3_278"><p id="rzncz3_301">Un <span class="control" id="rzncz3_302">workflow</span> <code class="code" id="rzncz3_303">pr-checks.yml</code> d&eacute;clench&eacute; sur <code class="code" id="rzncz3_304">pull_request</code> qui utilise ces deux actions : d'abord le setup, puis le lint, puis le label de taille.</p></li></ol><p id="rzncz3_274">&Eacute;crivez l'ensemble des fichiers n&eacute;cessaires.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-final" data-toc="correction-exercice-final">Correction exercice final</h3></div><div class="collapse__content"><p id="rzncz3_305"><span class="control" id="rzncz3_315">Action composite <code class="code" id="rzncz3_316">setup-node-project/action.yml</code></span>:</p><div class="code-block" data-lang="yaml">
+# .github/actions/setup-node-project/action.yml
+name: 'Setup Node.js project'
+description: 'Setup complet d un projet Node.js'
+
+inputs:
+  node_version:
+    description: 'Version de Node.js'
+    required: false
+    default: '20'
+  working_directory:
+    description: 'Répertoire de travail'
+    required: false
+    default: '.'
+
+outputs:
+  cache_hit:
+    description: 'Cache trouvé'
+    value: ${{ steps.cache.outputs.cache-hit }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v6
+      with:
+        node-version: ${{ inputs.node_version }}
+
+    - name: Cache npm
+      id: cache
+      uses: actions/cache@v5
+      with:
+        path: &gt;-
+          ${{ inputs.working_directory }}/
+          node_modules
+        key: &gt;-
+          deps-${{ runner.os }}-
+          ${{ hashFiles(
+            format('{0}/package-lock.json',
+            inputs.working_directory)
+          ) }}
+
+    - name: Install
+      if: &gt;-
+        steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      working-directory: &gt;-
+        ${{ inputs.working_directory }}
+      run: npm ci
+</div><p id="rzncz3_307"><span class="control" id="rzncz3_317">Action JavaScript <code class="code" id="rzncz3_318">pr-size-label/action.yml</code></span>:</p><div class="code-block" data-lang="yaml">
+# .github/actions/pr-size-label/action.yml
+name: 'PR Size Label'
+description: 'Ajoute un label de taille sur la PR'
+
+inputs:
+  github_token:
+    description: 'Token GitHub'
+    required: true
+
+outputs:
+  size_label:
+    description: 'Label de taille attribué'
+
+runs:
+  using: 'node20'
+  main: 'dist/index.js'
+</div><p id="rzncz3_309"><span class="control" id="rzncz3_319">Fichier <code class="code" id="rzncz3_320">pr-size-label/index.js</code></span>:</p><div class="code-block" data-lang="javascript">
+const core = require('@actions/core');
+const github = require('@actions/github');
+
+function getLabel(additions, deletions) {
+    const total = additions + deletions;
+    if (total &lt; 50) return 'size/S';
+    if (total &lt; 200) return 'size/M';
+    if (total &lt; 500) return 'size/L';
+    return 'size/XL';
+}
+
+async function run() {
+    try {
+        const token = core.getInput('github_token');
+        const octokit = github.getOctokit(token);
+        const pr =
+            github.context.payload.pull_request;
+
+        if (!pr) {
+            core.setFailed('Pas de PR détectée.');
+            return;
+        }
+
+        const {additions, deletions} = pr;
+        const label = getLabel(additions, deletions);
+        const {owner, repo} = github.context.repo;
+
+        core.info(
+            `+${additions} -${deletions} = ${label}`
+        );
+
+        // Retirer les anciens labels de taille
+        const sizeLabels = [
+            'size/S', 'size/M',
+            'size/L', 'size/XL'
+        ];
+
+        for (const old of sizeLabels) {
+            try {
+                await octokit.rest.issues.removeLabel({
+                    owner,
+                    repo,
+                    issue_number: pr.number,
+                    name: old,
+                });
+            } catch {
+                // Le label n'existait pas
+            }
+        }
+
+        // Ajouter le nouveau label
+        await octokit.rest.issues.addLabels({
+            owner,
+            repo,
+            issue_number: pr.number,
+            labels: [label],
+        });
+
+        core.setOutput('size_label', label);
+        core.info(`Label ${label} attribué.`);
+
+    } catch (error) {
+        core.setFailed(error.message);
+    }
+}
+
+run();
+</div><p id="rzncz3_311"><span class="control" id="rzncz3_321">Workflow <code class="code" id="rzncz3_322">pr-checks.yml</code></span>:</p><div class="code-block" data-lang="yaml">
+# .github/workflows/pr-checks.yml
+name: Vérifications PR
+
+on:
+  pull_request:
+    types: [ opened, synchronize ]
+    branches: [ main ]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  checks:
+    name: Lint et labels
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup du projet
+        uses: &gt;-
+          ./.github/actions/setup-node-project
+
+      - name: Lint
+        run: npx eslint . --max-warnings 0
+
+      - name: Label de taille
+        uses: ./.github/actions/pr-size-label
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+</div><p id="rzncz3_313"><span class="control" id="rzncz3_323">Points cl&eacute;s de la correction :</span></p><ol class="list _decimal" id="rzncz3_314" type="1"><li class="list__item" id="rzncz3_324"><p id="rzncz3_328">La permission <code class="code" id="rzncz3_329">pull-requests: write</code> est n&eacute;cessaire au niveau du job pour que l'action puisse ajouter des labels. C'est un bon exemple du principe du moindre privil&egrave;ge : on ne demande que ce dont on a besoin.</p></li><li class="list__item" id="rzncz3_325"><p id="rzncz3_330">L'action JavaScript retire les anciens labels de taille avant d'en ajouter un nouveau. Sans cette &eacute;tape, une PR pourrait accumuler plusieurs labels de taille au fil des modifications.</p></li><li class="list__item" id="rzncz3_326"><p id="rzncz3_331">Le <code class="code" id="rzncz3_332">try/catch</code> autour de <code class="code" id="rzncz3_333">removeLabel</code> est intentionnel : si le label n'existe pas sur la PR, l'API renvoie une erreur 404 qu'on ignore silencieusement.</p></li><li class="list__item" id="rzncz3_327"><p id="rzncz3_334">Le workflow combine les deux types d'actions (composite et JavaScript) de fa&ccedil;on fluide. L'ordre est logique : d'abord le setup, puis le lint (qui n&eacute;cessite les d&eacute;pendances), puis le label de taille (ind&eacute;pendant du lint mais dans le m&ecirc;me job pour simplifier).</p></li></ol></div></div></section></section><section class="chapter"><h2 id="conclusion-de-la-partie" data-toc="conclusion-de-la-partie">Conclusion de la partie</h2><p id="rzncz3_335">Vous ma&icirc;trisez d&eacute;sormais les trois types d'actions personnalis&eacute;es propos&eacute;es par GitHub Actions. Les actions composites pour factoriser du YAML, les actions JavaScript pour la logique programmatique et les interactions avec l'API GitHub, et les actions Docker pour encapsuler des environnements sp&eacute;cifiques.</p><p id="rzncz3_336">Le choix entre ces types n'est pas une question de pr&eacute;f&eacute;rence mais de besoin. Commencez toujours par le type le plus simple qui r&eacute;pond &agrave; votre probl&egrave;me, et ne montez en complexit&eacute; que lorsque c'est justifi&eacute;. Une action composite qui fait le travail sera toujours pr&eacute;f&eacute;rable &agrave; une action Docker sophistiqu&eacute;e mais lente &agrave; d&eacute;marrer.</p></section><div class="last-modified">18 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-05-01.html" class="navigation-links__prev">Les actions composites</a><a href="module-05-98-tp.html" class="navigation-links__next">TP : Construire une biblioth&egrave;que d'actions pour un projet e-commerce</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

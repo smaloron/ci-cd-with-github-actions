@@ -1,0 +1,291 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-03-22T17:12:27.267899"><title>TP : Audit et am&eacute;lioration d'un pipeline CI/CD | CI/CD avec Github Actions</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"tape-1-audit-du-pipeline-existant","level":0,"title":"Étape 1 : Audit du pipeline existant","anchor":"#tape-1-audit-du-pipeline-existant"},{"id":"tape-2-refactorisation-du-pipeline","level":0,"title":"Étape 2 : Refactorisation du pipeline","anchor":"#tape-2-refactorisation-du-pipeline"},{"id":"tape-3-revue-crois-e","level":0,"title":"Étape 3 : Revue croisée","anchor":"#tape-3-revue-crois-e"},{"id":"tape-4-corrections-et-restitution","level":0,"title":"Étape 4 : Corrections et restitution","anchor":"#tape-4-corrections-et-restitution"},{"id":"correction-du-tp","level":0,"title":"Correction du TP","anchor":"#correction-du-tp"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="TP : Audit et am&eacute;lioration d'un pipeline CI/CD | CI/CD avec Github Actions"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="CI/CD avec Github Actions Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-08-98-tp.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="TP : Audit et am&eacute;lioration d'un pipeline CI/CD | CI/CD avec Github Actions"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-08-98-tp.html#webpage",
+    "url": "writerside-documentation/module-08-98-tp.html",
+    "name": "TP : Audit et am&eacute;lioration d'un pipeline CI/CD | CI/CD avec Github Actions",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "CI/CD avec Github Actions Help"
+}</script><!-- End Schema.org --></head><body data-id="module-08-98-TP" data-main-title="TP : Audit et amélioration d'un pipeline CI/CD" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-08-00.md|Bonnes pratiques avancées et retours d'expérience"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>CI/CD avec Github Actions  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-08-98-TP" id="module-08-98-TP.md">TP : Audit et amélioration d'un pipeline CI/CD</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><section class="chapter"><h3 id="contexte-du-tp" data-toc="contexte-du-tp">Contexte du TP</h3><p id="z7ch8r0_13">Vous venez d'int&eacute;grer l'&eacute;quipe technique de BookShelf, une startup qui d&eacute;veloppe une application web de gestion de biblioth&egrave;que personnelle. L'application est construite avec Node.js (Express) pour le backend, React pour le frontend, et PostgreSQL pour la base de donn&eacute;es. Le projet utilise Docker et Docker Compose pour le d&eacute;ploiement.</p><p id="z7ch8r0_14">L'&eacute;quipe pr&eacute;c&eacute;dente a mis en place un pipeline CI/CD avec GitHub Actions, mais apr&egrave;s plusieurs mois sans maintenance, le pipeline est devenu lent, fragile et difficile &agrave; comprendre. Votre responsable technique vous demande de conduire un audit complet du pipeline existant, puis de le refactoriser en appliquant les bonnes pratiques vues dans ce module.</p><p id="z7ch8r0_15">Vous travaillerez en bin&ocirc;me : chaque bin&ocirc;me audite le pipeline d'un autre bin&ocirc;me (code review crois&eacute;e) apr&egrave;s avoir refactoris&eacute; le sien.</p></section><section class="chapter"><h3 id="objectifs-du-tp" data-toc="objectifs-du-tp">Objectifs du TP</h3><ul class="list _bullet" id="z7ch8r0_16"><li class="list__item" id="z7ch8r0_17"><p id="z7ch8r0_22">Auditer un pipeline CI/CD en identifiant les anti-patterns et les failles de s&eacute;curit&eacute;</p></li><li class="list__item" id="z7ch8r0_18"><p id="z7ch8r0_23">Refactoriser un workflow monolithique en workflows modulaires et maintenables</p></li><li class="list__item" id="z7ch8r0_19"><p id="z7ch8r0_24">Appliquer les optimisations de performance (cache, filtres, parall&eacute;lisation)</p></li><li class="list__item" id="z7ch8r0_20"><p id="z7ch8r0_25">Mettre en place une gestion des &eacute;checs robuste (notifications, r&eacute;sum&eacute;s, rollback)</p></li><li class="list__item" id="z7ch8r0_21"><p id="z7ch8r0_26">Conduire une revue de pipeline d'un pair en utilisant une grille d'&eacute;valuation structur&eacute;e</p></li></ul></section><section class="chapter"><h3 id="dur-e-estim-e" data-toc="dur-e-estim-e">Dur&eacute;e estim&eacute;e</h3><p id="z7ch8r0_27">3 heures (1h30 de refactorisation + 30min de revue crois&eacute;e</p><ul class="list _bullet" id="z7ch8r0_28"><li class="list__item" id="z7ch8r0_29"><p id="z7ch8r0_30">1h de corrections et restitution)</p></li></ul></section><section class="chapter"><h3 id="pr-requis-techniques" data-toc="pr-requis-techniques">Pr&eacute;requis techniques</h3><ul class="list _bullet" id="z7ch8r0_31"><li class="list__item" id="z7ch8r0_32"><p id="z7ch8r0_36">Un compte GitHub avec un d&eacute;p&ocirc;t de test</p></li><li class="list__item" id="z7ch8r0_33"><p id="z7ch8r0_37">Git install&eacute; et configur&eacute;</p></li><li class="list__item" id="z7ch8r0_34"><p id="z7ch8r0_38">Connaissances acquises aux modules 1 &agrave; 7 de ce cours</p></li><li class="list__item" id="z7ch8r0_35"><p id="z7ch8r0_39">Un &eacute;diteur de code avec support YAML (VS Code recommand&eacute; avec l'extension YAML)</p></li></ul></section></section><section class="chapter"><h2 id="tape-1-audit-du-pipeline-existant" data-toc="tape-1-audit-du-pipeline-existant">&Eacute;tape 1 : Audit du pipeline existant</h2><section class="chapter"><h3 id="1-1-analyse-du-workflow-auditer" data-toc="1-1-analyse-du-workflow-auditer">1.1 Analyse du workflow &agrave; auditer</h3><p id="z7ch8r0_42">Voici le workflow actuel du projet BookShelf. Lisez-le attentivement et identifiez tous les probl&egrave;mes.</p><div class="code-block" data-lang="yaml">
+name: CI/CD
+
+on: [push, pull_request]
+
+permissions: write-all
+
+env:
+  REGISTRY_PASSWORD: ghp_xxxxxxxxxxxxxxxxxxxx
+
+jobs:
+  pipeline:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+
+      - run: npm ci
+
+      - run: npx eslint .
+
+      - run: npx prettier --check .
+
+      - run: npm test
+
+      - run: npx cypress run
+        if: always()
+
+      - run: npm run build
+
+      - run: |
+          docker login ghcr.io \
+            -u ${{ github.actor }} \
+            -p ${{ env.REGISTRY_PASSWORD }}
+          docker build -t \
+            ghcr.io/bookshelf/app:latest .
+          docker push \
+            ghcr.io/bookshelf/app:latest
+
+      - uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ghcr.io/bookshelf/app:latest
+          severity: CRITICAL
+
+      - run: |
+          ssh deploy@prod \
+            &quot;cd /app &amp;&amp; docker compose pull \
+             &amp;&amp; docker compose up -d&quot;
+
+      - if: always()
+        run: echo &quot;Pipeline terminé à $(date)&quot;
+
+      - if: always()
+        uses: some-org/slack-notify@v1
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK }}
+          message: &quot;Pipeline terminé&quot;
+</div></section><section class="chapter"><h3 id="1-2-r-diger-le-rapport-d-audit" data-toc="1-2-r-diger-le-rapport-d-audit">1.2 R&eacute;diger le rapport d'audit</h3><p id="z7ch8r0_44">Cr&eacute;ez un fichier <code class="code" id="z7ch8r0_48">audit-report.md</code> dans votre d&eacute;p&ocirc;t. Pour chaque probl&egrave;me identifi&eacute;, documentez :</p><ul class="list _bullet" id="z7ch8r0_45"><li class="list__item" id="z7ch8r0_49"><p id="z7ch8r0_53">La ligne ou le bloc concern&eacute;</p></li><li class="list__item" id="z7ch8r0_50"><p id="z7ch8r0_54">La nature du probl&egrave;me (s&eacute;curit&eacute;, performance, maintenabilit&eacute;, fiabilit&eacute;)</p></li><li class="list__item" id="z7ch8r0_51"><p id="z7ch8r0_55">La gravit&eacute; (critique, importante, mineure)</p></li><li class="list__item" id="z7ch8r0_52"><p id="z7ch8r0_56">La recommandation de correction</p></li></ul><p id="z7ch8r0_46">Organisez votre rapport par cat&eacute;gorie de gravit&eacute;, en commen&ccedil;ant par les probl&egrave;mes critiques.</p><p id="z7ch8r0_47">Vous devriez identifier au moins 12 probl&egrave;mes distincts dans ce workflow.</p></section></section><section class="chapter"><h2 id="tape-2-refactorisation-du-pipeline" data-toc="tape-2-refactorisation-du-pipeline">&Eacute;tape 2 : Refactorisation du pipeline</h2><section class="chapter"><h3 id="2-1-concevoir-l-architecture-cible" data-toc="2-1-concevoir-l-architecture-cible">2.1 Concevoir l'architecture cible</h3><p id="z7ch8r0_63">Avant d'&eacute;crire du YAML, dessinez sur papier (ou dans un fichier Mermaid) l'architecture cible de vos workflows. R&eacute;pondez aux questions suivantes :</p><ul class="list _bullet" id="z7ch8r0_64"><li class="list__item" id="z7ch8r0_65"><p id="z7ch8r0_70">Combien de fichiers de workflows aurez-vous ?</p></li><li class="list__item" id="z7ch8r0_66"><p id="z7ch8r0_71">Quel est le d&eacute;clencheur de chacun ?</p></li><li class="list__item" id="z7ch8r0_67"><p id="z7ch8r0_72">Quels jobs chaque workflow contient-il ?</p></li><li class="list__item" id="z7ch8r0_68"><p id="z7ch8r0_73">Quelles donn&eacute;es circulent entre les jobs ?</p></li><li class="list__item" id="z7ch8r0_69"><p id="z7ch8r0_74">Avez-vous besoin d'actions composites ?</p></li></ul></section><section class="chapter"><h3 id="2-2-cr-er-l-action-composite" data-toc="2-2-cr-er-l-action-composite">2.2 Cr&eacute;er l'action composite</h3><p id="z7ch8r0_75">Cr&eacute;ez une action composite <code class="code" id="z7ch8r0_77">setup-bookshelf</code> dans <code class="code" id="z7ch8r0_78">.github/actions/setup-bookshelf/action.yml</code> qui mutualise l'installation de Node.js, la restauration du cache npm, et l'installation des d&eacute;pendances.</p><p id="z7ch8r0_76">L'action doit accepter un input <code class="code" id="z7ch8r0_79">node_version</code> optionnel (d&eacute;faut : <code class="code" id="z7ch8r0_80">20</code>) et exposer un output <code class="code" id="z7ch8r0_81">cache_hit</code> indiquant si le cache a &eacute;t&eacute; trouv&eacute;.</p></section><section class="chapter"><h3 id="2-3-crire-le-workflow-ci" data-toc="2-3-crire-le-workflow-ci">2.3 &Eacute;crire le workflow CI</h3><p id="z7ch8r0_82">Cr&eacute;ez le fichier <code class="code" id="z7ch8r0_84">.github/workflows/ci.yml</code> qui :</p><ul class="list _bullet" id="z7ch8r0_83"><li class="list__item" id="z7ch8r0_85"><p id="z7ch8r0_92">Se d&eacute;clenche sur les pull requests vers <code class="code" id="z7ch8r0_93">main</code></p></li><li class="list__item" id="z7ch8r0_86"><p id="z7ch8r0_94">Filtre avec <code class="code" id="z7ch8r0_95">paths-ignore</code> pour ignorer la documentation</p></li><li class="list__item" id="z7ch8r0_87"><p id="z7ch8r0_96">Ex&eacute;cute le lint (ESLint + Prettier) et les tests en parall&egrave;le</p></li><li class="list__item" id="z7ch8r0_88"><p id="z7ch8r0_97">Utilise l'action composite <code class="code" id="z7ch8r0_98">setup-bookshelf</code></p></li><li class="list__item" id="z7ch8r0_89"><p id="z7ch8r0_99">D&eacute;clare des <code class="code" id="z7ch8r0_100">permissions</code> minimales</p></li><li class="list__item" id="z7ch8r0_90"><p id="z7ch8r0_101">Inclut un <code class="code" id="z7ch8r0_102">timeout-minutes</code> sur chaque job</p></li><li class="list__item" id="z7ch8r0_91"><p id="z7ch8r0_103">Produit un r&eacute;sum&eacute; des tests via <code class="code" id="z7ch8r0_104">GITHUB_STEP_SUMMARY</code></p></li></ul></section><section class="chapter"><h3 id="2-4-crire-le-workflow-cd" data-toc="2-4-crire-le-workflow-cd">2.4 &Eacute;crire le workflow CD</h3><p id="z7ch8r0_105">Cr&eacute;ez le fichier <code class="code" id="z7ch8r0_107">.github/workflows/cd.yml</code> qui :</p><ul class="list _bullet" id="z7ch8r0_106"><li class="list__item" id="z7ch8r0_108"><p id="z7ch8r0_117">Se d&eacute;clenche sur push vers <code class="code" id="z7ch8r0_118">main</code> (avec filtres de paths)</p></li><li class="list__item" id="z7ch8r0_109"><p id="z7ch8r0_119">Contient les jobs build, scan Trivy, et d&eacute;ploiement en s&eacute;quence</p></li><li class="list__item" id="z7ch8r0_110"><p id="z7ch8r0_120">Utilise le cache Docker (<code class="code" id="z7ch8r0_121">cache-from: type=gha</code>)</p></li><li class="list__item" id="z7ch8r0_111"><p id="z7ch8r0_122">Tag les images avec le SHA du commit</p></li><li class="list__item" id="z7ch8r0_112"><p id="z7ch8r0_123">&Eacute;pingle les actions tierces par SHA (ou au minimum par tag de version, pas par <code class="code" id="z7ch8r0_124">@master</code> ou <code class="code" id="z7ch8r0_125">@main</code>)</p></li><li class="list__item" id="z7ch8r0_113"><p id="z7ch8r0_126">Utilise <code class="code" id="z7ch8r0_127">docker/login-action</code> au lieu de <code class="code" id="z7ch8r0_128">docker login</code> en ligne de commande</p></li><li class="list__item" id="z7ch8r0_114"><p id="z7ch8r0_129">Inclut un health check post-d&eacute;ploiement avec retries</p></li><li class="list__item" id="z7ch8r0_115"><p id="z7ch8r0_130">Utilise <code class="code" id="z7ch8r0_131">concurrency</code> sur le job de d&eacute;ploiement</p></li><li class="list__item" id="z7ch8r0_116"><p id="z7ch8r0_132">D&eacute;clare un environnement <code class="code" id="z7ch8r0_133">production</code></p></li></ul></section><section class="chapter"><h3 id="2-5-crire-le-workflow-de-notifications" data-toc="2-5-crire-le-workflow-de-notifications">2.5 &Eacute;crire le workflow de notifications</h3><p id="z7ch8r0_134">Cr&eacute;ez le fichier <code class="code" id="z7ch8r0_136">.github/workflows/notify.yml</code> qui :</p><ul class="list _bullet" id="z7ch8r0_135"><li class="list__item" id="z7ch8r0_137"><p id="z7ch8r0_139">Se d&eacute;clenche via <code class="code" id="z7ch8r0_140">workflow_run</code> quand <code class="code" id="z7ch8r0_141">ci.yml</code> ou <code class="code" id="z7ch8r0_142">cd.yml</code> &eacute;chouent</p></li><li class="list__item" id="z7ch8r0_138"><p id="z7ch8r0_143">Envoie une notification avec le contexte (d&eacute;p&ocirc;t, branche, auteur, lien vers les logs)</p></li></ul></section><section class="chapter"><h3 id="2-6-crire-le-workflow-de-rollback" data-toc="2-6-crire-le-workflow-de-rollback">2.6 &Eacute;crire le workflow de rollback</h3><p id="z7ch8r0_144">Cr&eacute;ez le fichier <code class="code" id="z7ch8r0_146">.github/workflows/rollback.yml</code> qui :</p><ul class="list _bullet" id="z7ch8r0_145"><li class="list__item" id="z7ch8r0_147"><p id="z7ch8r0_151">Se d&eacute;clenche manuellement via <code class="code" id="z7ch8r0_152">workflow_dispatch</code></p></li><li class="list__item" id="z7ch8r0_148"><p id="z7ch8r0_153">Accepte un input <code class="code" id="z7ch8r0_154">target_tag</code> (SHA de la version cible) et un input <code class="code" id="z7ch8r0_155">reason</code></p></li><li class="list__item" id="z7ch8r0_149"><p id="z7ch8r0_156">D&eacute;ploie la version demand&eacute;e et v&eacute;rifie la sant&eacute;</p></li><li class="list__item" id="z7ch8r0_150"><p id="z7ch8r0_157">Documente le rollback dans <code class="code" id="z7ch8r0_158">GITHUB_STEP_SUMMARY</code></p></li></ul></section></section><section class="chapter"><h2 id="tape-3-revue-crois-e" data-toc="tape-3-revue-crois-e">&Eacute;tape 3 : Revue crois&eacute;e</h2><section class="chapter"><h3 id="3-1-grille-d-valuation" data-toc="3-1-grille-d-valuation">3.1 Grille d'&eacute;valuation</h3><p id="z7ch8r0_161">&Eacute;changez vos d&eacute;p&ocirc;ts avec un autre bin&ocirc;me. Auditez leur pipeline refactoris&eacute; en utilisant la grille suivante. Attribuez une note de 0 &agrave; 2 pour chaque crit&egrave;re (0 = non respect&eacute;, 1 = partiellement, 2 = respect&eacute;).</p><p id="z7ch8r0_162"><span class="control" id="z7ch8r0_173">Organisation (sur 10)</span>:</p><ul class="list _bullet" id="z7ch8r0_163"><li class="list__item" id="z7ch8r0_174"><p id="z7ch8r0_179">D&eacute;coupage en fichiers par responsabilit&eacute;</p></li><li class="list__item" id="z7ch8r0_175"><p id="z7ch8r0_180">Nommage explicite des workflows, jobs et steps</p></li><li class="list__item" id="z7ch8r0_176"><p id="z7ch8r0_181">Commentaires YAML pertinents (le &quot;pourquoi&quot;)</p></li><li class="list__item" id="z7ch8r0_177"><p id="z7ch8r0_182">Action composite fonctionnelle</p></li><li class="list__item" id="z7ch8r0_178"><p id="z7ch8r0_183">Arborescence <code class="code" id="z7ch8r0_184">.github/</code> propre</p></li></ul><p id="z7ch8r0_164"><span class="control" id="z7ch8r0_185">Performance (sur 8)</span>:</p><ul class="list _bullet" id="z7ch8r0_165"><li class="list__item" id="z7ch8r0_186"><p id="z7ch8r0_190">Cache des d&eacute;pendances npm configur&eacute;</p></li><li class="list__item" id="z7ch8r0_187"><p id="z7ch8r0_191">Cache Docker configur&eacute;</p></li><li class="list__item" id="z7ch8r0_188"><p id="z7ch8r0_192">Filtres <code class="code" id="z7ch8r0_193">paths</code> ou <code class="code" id="z7ch8r0_194">paths-ignore</code> sur les d&eacute;clencheurs</p></li><li class="list__item" id="z7ch8r0_189"><p id="z7ch8r0_195">Parall&eacute;lisation des jobs ind&eacute;pendants</p></li></ul><p id="z7ch8r0_166"><span class="control" id="z7ch8r0_196">S&eacute;curit&eacute; (sur 10)</span>:</p><ul class="list _bullet" id="z7ch8r0_167"><li class="list__item" id="z7ch8r0_197"><p id="z7ch8r0_202"><code class="code" id="z7ch8r0_203">permissions</code> minimales (workflow et jobs)</p></li><li class="list__item" id="z7ch8r0_198"><p id="z7ch8r0_204">Actions tierces &eacute;pingl&eacute;es (tag de version ou SHA)</p></li><li class="list__item" id="z7ch8r0_199"><p id="z7ch8r0_205">Secrets pass&eacute;s via <code class="code" id="z7ch8r0_206">env:</code> (pas d'interpolation directe)</p></li><li class="list__item" id="z7ch8r0_200"><p id="z7ch8r0_207">Runner self-hosted avec labels qualifiants</p></li><li class="list__item" id="z7ch8r0_201"><p id="z7ch8r0_208">Pas de secret en dur dans le code</p></li></ul><p id="z7ch8r0_168"><span class="control" id="z7ch8r0_209">R&eacute;silience (sur 8)</span>:</p><ul class="list _bullet" id="z7ch8r0_169"><li class="list__item" id="z7ch8r0_210"><p id="z7ch8r0_214">Notification en cas d'&eacute;chec</p></li><li class="list__item" id="z7ch8r0_211"><p id="z7ch8r0_215"><code class="code" id="z7ch8r0_216">GITHUB_STEP_SUMMARY</code> utilis&eacute;</p></li><li class="list__item" id="z7ch8r0_212"><p id="z7ch8r0_217"><code class="code" id="z7ch8r0_218">timeout-minutes</code> sur tous les jobs</p></li><li class="list__item" id="z7ch8r0_213"><p id="z7ch8r0_219">Workflow de rollback fonctionnel</p></li></ul><p id="z7ch8r0_170"><span class="control" id="z7ch8r0_220">Qualit&eacute; g&eacute;n&eacute;rale (sur 4)</span>:</p><ul class="list _bullet" id="z7ch8r0_171"><li class="list__item" id="z7ch8r0_221"><p id="z7ch8r0_223">Pas d'anti-patterns r&eacute;siduels</p></li><li class="list__item" id="z7ch8r0_222"><p id="z7ch8r0_224">Syntaxe YAML valide et coh&eacute;rente</p></li></ul><p id="z7ch8r0_172"><span class="control" id="z7ch8r0_225">Score total : /40</span></p></section><section class="chapter"><h3 id="3-2-r-diger-le-rapport-de-revue" data-toc="3-2-r-diger-le-rapport-de-revue">3.2 R&eacute;diger le rapport de revue</h3><p id="z7ch8r0_226">Produisez un fichier <code class="code" id="z7ch8r0_228">review-report.md</code> qui contient :</p><ul class="list _bullet" id="z7ch8r0_227"><li class="list__item" id="z7ch8r0_229"><p id="z7ch8r0_233">Le score obtenu par le bin&ocirc;me audit&eacute; avec le d&eacute;tail par cat&eacute;gorie</p></li><li class="list__item" id="z7ch8r0_230"><p id="z7ch8r0_234">La liste des points positifs (au moins 3)</p></li><li class="list__item" id="z7ch8r0_231"><p id="z7ch8r0_235">La liste des am&eacute;liorations sugg&eacute;r&eacute;es (au moins 3)</p></li><li class="list__item" id="z7ch8r0_232"><p id="z7ch8r0_236">Un commentaire g&eacute;n&eacute;ral de synth&egrave;se</p></li></ul></section></section><section class="chapter"><h2 id="tape-4-corrections-et-restitution" data-toc="tape-4-corrections-et-restitution">&Eacute;tape 4 : Corrections et restitution</h2><section class="chapter"><h3 id="4-1-int-grer-les-retours" data-toc="4-1-int-grer-les-retours">4.1 Int&eacute;grer les retours</h3><p id="z7ch8r0_239">Apr&egrave;s avoir re&ccedil;u le rapport de revue de votre pair, corrigez les probl&egrave;mes identifi&eacute;s dans vos workflows. Chaque correction doit faire l'objet d'un commit s&eacute;par&eacute; avec un message explicite pr&eacute;fix&eacute; <code class="code" id="z7ch8r0_240">ci:</code>.</p></section><section class="chapter"><h3 id="4-2-restitution" data-toc="4-2-restitution">4.2 Restitution</h3><p id="z7ch8r0_241">Pr&eacute;parez une pr&eacute;sentation de 5 minutes qui couvre :</p><ul class="list _bullet" id="z7ch8r0_242"><li class="list__item" id="z7ch8r0_243"><p id="z7ch8r0_247">Les anti-patterns les plus graves trouv&eacute;s dans le workflow original</p></li><li class="list__item" id="z7ch8r0_244"><p id="z7ch8r0_248">Les choix architecturaux de votre refactorisation (pourquoi ce d&eacute;coupage ?)</p></li><li class="list__item" id="z7ch8r0_245"><p id="z7ch8r0_249">Le point le plus int&eacute;ressant relev&eacute; lors de la revue crois&eacute;e</p></li><li class="list__item" id="z7ch8r0_246"><p id="z7ch8r0_250">La le&ccedil;on principale que vous retenez de cet exercice</p></li></ul></section></section><section class="chapter"><div class="collapse"><div class="collapse__title"><h2 id="correction-du-tp" data-toc="correction-du-tp">Correction du TP</h2></div><div class="collapse__content"><section class="chapter"><h3 id="rapport-d-audit-attendu-tape-1" data-toc="rapport-d-audit-attendu-tape-1">Rapport d'audit attendu (&Eacute;tape 1)</h3><p id="z7ch8r0_255">Les probl&egrave;mes identifi&eacute;s dans le workflow original, class&eacute;s par gravit&eacute; :</p><p id="z7ch8r0_256"><span class="control" id="z7ch8r0_262">Critiques :</span></p><ol class="list _decimal" id="z7ch8r0_257" type="1"><li class="list__item" id="z7ch8r0_263"><p id="z7ch8r0_267"><span class="control" id="z7ch8r0_268">Secret en dur dans le code</span>: la variable <code class="code" id="z7ch8r0_269">REGISTRY_PASSWORD: ghp_xxxxxxxxxxxxxxxxxxxx</code> est un token GitHub &eacute;crit en clair dans le fichier YAML, visible par quiconque a acc&egrave;s au d&eacute;p&ocirc;t. C'est la faille la plus grave. Le token doit &ecirc;tre r&eacute;voqu&eacute; imm&eacute;diatement et remplac&eacute; par un secret GitHub.</p></li><li class="list__item" id="z7ch8r0_264"><p id="z7ch8r0_270"><span class="control" id="z7ch8r0_271"><code class="code" id="z7ch8r0_273">permissions: write-all</code></span>: toutes les permissions sont accord&eacute;es &agrave; tous les jobs. Un seul job (build) a besoin de <code class="code" id="z7ch8r0_272">packages: write</code>.</p></li><li class="list__item" id="z7ch8r0_265"><p id="z7ch8r0_274"><span class="control" id="z7ch8r0_275">Runner self-hosted sans labels</span>: un d&eacute;p&ocirc;t potentiellement public avec un runner auto-h&eacute;berg&eacute; non qualifi&eacute;. Risque d'ex&eacute;cution de code arbitraire.</p></li><li class="list__item" id="z7ch8r0_266"><p id="z7ch8r0_276"><span class="control" id="z7ch8r0_277"><code class="code" id="z7ch8r0_278">docker login</code> avec secret en ligne de commande</span>: le token est interpol&eacute; directement dans la commande.</p></li></ol><p id="z7ch8r0_258"><span class="control" id="z7ch8r0_279">Importantes :</span></p><ol class="list _decimal" id="z7ch8r0_259" type="1" start="5"><li class="list__item" id="z7ch8r0_280"><p id="z7ch8r0_286"><span class="control" id="z7ch8r0_287">Action Trivy sur <code class="code" id="z7ch8r0_288">@master</code></span>: branche mouvante, aucune garantie de stabilit&eacute; ni de s&eacute;curit&eacute;.</p></li><li class="list__item" id="z7ch8r0_281"><p id="z7ch8r0_289"><span class="control" id="z7ch8r0_290"><code class="code" id="z7ch8r0_291">some-org/slack-notify@v1</code></span>: action tierce non &eacute;pingl&eacute;e par SHA.</p></li><li class="list__item" id="z7ch8r0_282"><p id="z7ch8r0_292"><span class="control" id="z7ch8r0_293">Pas de filtres de d&eacute;clencheurs</span>: <code class="code" id="z7ch8r0_294">on: [push, pull_request]</code> sans branches ni paths. Le pipeline complet (y compris le d&eacute;ploiement) se lance sur chaque PR.</p></li><li class="list__item" id="z7ch8r0_283"><p id="z7ch8r0_295"><span class="control" id="z7ch8r0_296">Pas de <code class="code" id="z7ch8r0_297">timeout-minutes</code></span>: le job peut tourner pendant 6 heures.</p></li><li class="list__item" id="z7ch8r0_284"><p id="z7ch8r0_298"><span class="control" id="z7ch8r0_299">Build et d&eacute;ploiement sur les PRs</span>: le docker build, le push et le SSH de d&eacute;ploiement s'ex&eacute;cutent aussi sur les pull requests, ce qui est inutile et dangereux.</p></li><li class="list__item" id="z7ch8r0_285"><p id="z7ch8r0_300"><span class="control" id="z7ch8r0_301">Tag <code class="code" id="z7ch8r0_302">:latest</code> uniquement</span>: impossible de tracer quelle version est d&eacute;ploy&eacute;e ni de faire un rollback.</p></li></ol><p id="z7ch8r0_260"><span class="control" id="z7ch8r0_303">Mineures :</span></p><ol class="list _decimal" id="z7ch8r0_261" type="1" start="11"><li class="list__item" id="z7ch8r0_304"><p id="z7ch8r0_310"><span class="control" id="z7ch8r0_311"><code class="code" id="z7ch8r0_312">if: always()</code> sur Cypress</span>: les tests e2e s'ex&eacute;cutent m&ecirc;me si les tests unitaires &eacute;chouent.</p></li><li class="list__item" id="z7ch8r0_305"><p id="z7ch8r0_313"><span class="control" id="z7ch8r0_314"><code class="code" id="z7ch8r0_315">if: always()</code> sur &quot;Pipeline termin&eacute;&quot;</span>: step inutile sans valeur fonctionnelle.</p></li><li class="list__item" id="z7ch8r0_306"><p id="z7ch8r0_316"><span class="control" id="z7ch8r0_317">Pas de <code class="code" id="z7ch8r0_318">name:</code> sur les steps</span>: logs illisibles.</p></li><li class="list__item" id="z7ch8r0_307"><p id="z7ch8r0_319"><span class="control" id="z7ch8r0_320">Pas de cache npm</span>: <code class="code" id="z7ch8r0_321">npm ci</code> ret&eacute;l&eacute;charge tout &agrave; chaque ex&eacute;cution.</p></li><li class="list__item" id="z7ch8r0_308"><p id="z7ch8r0_322"><span class="control" id="z7ch8r0_323">Pas de cache Docker</span>: l'image est reconstruite enti&egrave;rement &agrave; chaque fois.</p></li><li class="list__item" id="z7ch8r0_309"><p id="z7ch8r0_324"><span class="control" id="z7ch8r0_325">Notification identique succ&egrave;s/&eacute;chec</span>: le message Slack dit &quot;Pipeline termin&eacute;&quot; sans distinguer le succ&egrave;s de l'&eacute;chec.</p></li></ol></section><section class="chapter"><h3 id="architecture-cible-attendue-tape-2" data-toc="architecture-cible-attendue-tape-2">Architecture cible attendue (&Eacute;tape 2)</h3><div class="code-block" data-lang="none">
+.github/
+  actions/
+    setup-bookshelf/
+      action.yml
+  workflows/
+    ci.yml
+    cd.yml
+    notify.yml
+    rollback.yml
+</div></section><section class="chapter"><h3 id="workflow-ci-attendu" data-toc="workflow-ci-attendu">Workflow CI attendu</h3><div class="code-block" data-lang="yaml">
+# .github/workflows/ci.yml
+name: Integration continue
+
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+      - 'LICENSE'
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Analyse statique
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v6
+
+      - name: Setup du projet
+        uses: ./.github/actions/setup-bookshelf
+
+      - name: ESLint
+        run: npx eslint . --max-warnings 0
+
+      - name: Prettier
+        run: npx prettier --check .
+
+  test:
+    name: Tests unitaires
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: test
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+        ports:
+          - 5432:5432
+        options: &gt;-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v6
+
+      - name: Setup du projet
+        uses: ./.github/actions/setup-bookshelf
+
+      - name: Lancer les tests
+        run: npm test
+        env:
+          DATABASE_URL: &gt;-
+            postgresql://test:test@localhost:5432/test
+
+      - name: Résumé des tests
+        if: always()
+        run: |
+          echo &quot;## Résultats des tests&quot; \
+            &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+          echo &quot;Voir les logs pour le détail.&quot; \
+            &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+</div><p id="z7ch8r0_328">Notez que le lint et les tests s'ex&eacute;cutent en parall&egrave;le (pas de <code class="code" id="z7ch8r0_329">needs:</code>), ce qui r&eacute;duit le temps total.</p></section><section class="chapter"><h3 id="workflow-cd-attendu" data-toc="workflow-cd-attendu">Workflow CD attendu</h3><div class="code-block" data-lang="yaml">
+# .github/workflows/cd.yml
+name: Deploiement continu
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+      - 'LICENSE'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build et push vers GHCR
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image_tag: ${{ github.sha }}
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v6
+
+      - name: Se connecter à GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Métadonnées de l'image
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: &gt;-
+            ghcr.io/${{ github.repository }}
+          tags: |
+            type=sha,prefix=
+
+      - name: Build et push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: &gt;-
+            ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  scan:
+    name: Scan de sécurité Trivy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v6
+
+      # aquasecurity/trivy-action@v0.24.0
+      - name: Scanner l'image
+        uses: aquasecurity/trivy-action@6e7b7d1fd3e4fef0c5fa8cce1229c54b2c9a30c8
+        with:
+          image-ref: &gt;-
+            ghcr.io/${{
+              github.repository
+            }}:${{ github.sha }}
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+          severity: 'CRITICAL,HIGH'
+          exit-code: '1'
+
+      - name: Uploader les résultats SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: 'trivy-results.sarif'
+
+  deploy:
+    name: Deploiement production
+    needs: scan
+    runs-on: [self-hosted, linux, deploy]
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://bookshelf.example.com
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v6
+
+      - name: Se connecter à GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Deployer via Docker Compose
+        env:
+          IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
+        run: |
+          docker compose pull
+          docker compose up -d --remove-orphans
+          docker image prune -f
+
+      - name: Vérifier la santé
+        run: |
+          sleep 15
+          curl --fail --retry 5 \
+            --retry-delay 5 \
+            --retry-all-errors \
+            http://localhost:3000/health
+
+      - name: Résumé du deploiement
+        if: success()
+        run: |
+          echo &quot;## Deploiement réussi&quot; \
+            &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+          echo &quot;- Image : \`${{
+            needs.build.outputs.image_tag
+          }}\`&quot; &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+          echo &quot;- Auteur : ${{
+            github.actor
+          }}&quot; &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+</div><p id="z7ch8r0_331">Les points cl&eacute;s de cette correction : <code class="code" id="z7ch8r0_332">docker/login-action</code> remplace <code class="code" id="z7ch8r0_333">docker login</code> en ligne de commande, les images sont tagu&eacute;es par SHA (pas <code class="code" id="z7ch8r0_334">:latest</code>), Trivy est &eacute;pingl&eacute; par SHA, les permissions sont minimales par job, et le d&eacute;ploiement a un <code class="code" id="z7ch8r0_335">concurrency</code> et un health check robuste.</p></section></div></div></section><div class="last-modified">18 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-08-05.html" class="navigation-links__prev">Anti-patterns &agrave; &eacute;viter</a><a href="module-08-99-conclusion.html" class="navigation-links__next">Conclusion</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

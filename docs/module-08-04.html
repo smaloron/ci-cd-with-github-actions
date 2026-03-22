@@ -1,0 +1,533 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-03-22T17:12:25.579717"><title>Gestion des &eacute;checs | CI/CD avec Github Actions</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"exercice-final","level":0,"title":"Exercice final","anchor":"#exercice-final"},{"id":"conclusion-de-la-partie","level":0,"title":"Conclusion de la partie","anchor":"#conclusion-de-la-partie"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Gestion des &eacute;checs | CI/CD avec Github Actions"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="CI/CD avec Github Actions Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-08-04.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Gestion des &eacute;checs | CI/CD avec Github Actions"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-08-04.html#webpage",
+    "url": "writerside-documentation/module-08-04.html",
+    "name": "Gestion des &eacute;checs | CI/CD avec Github Actions",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "CI/CD avec Github Actions Help"
+}</script><!-- End Schema.org --></head><body data-id="module-08-04" data-main-title="Gestion des échecs" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-08-00.md|Bonnes pratiques avancées et retours d'expérience"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>CI/CD avec Github Actions  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-08-04" id="module-08-04.md">Gestion des échecs</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><p id="zrfn4_6">Un cuisinier exp&eacute;riment&eacute; ne se distingue pas par le fait qu'il ne rate jamais un plat, mais par la fa&ccedil;on dont il r&eacute;agit quand quelque chose tourne mal. Il a un plan B pour chaque situation : un fond de sauce de secours, une technique de rattrapage, un protocole de remplacement. De la m&ecirc;me mani&egrave;re, un bon pipeline CI/CD ne se distingue pas par l'absence d'&eacute;checs, mais par sa capacit&eacute; &agrave; les d&eacute;tecter, les communiquer et les r&eacute;soudre rapidement.</p><p id="zrfn4_7">Les &eacute;checs de pipeline sont in&eacute;vitables. Un test qui &eacute;choue apr&egrave;s une r&eacute;gression, un registre Docker temporairement indisponible, un health check qui timeout apr&egrave;s un d&eacute;ploiement. Ce qui fait la diff&eacute;rence entre une &eacute;quipe qui perd des heures et une &eacute;quipe qui r&eacute;sout en minutes, c'est la qualit&eacute; de la gestion des &eacute;checs dans le pipeline. Dans cette partie, vous allez apprendre &agrave; transformer vos pipelines en syst&egrave;mes r&eacute;silients qui savent &eacute;chouer proprement.</p><section class="chapter"><h3 id="notifier-en-cas-d-chec-avec-if-failure" data-toc="notifier-en-cas-d-chec-avec-if-failure">Notifier en cas d'&eacute;chec avec <code class="code" id="zrfn4_23">if: failure()</code></h3><p id="zrfn4_13">Quand un pipeline &eacute;choue &agrave; 3 heures du matin sur un merge automatique, qui est au courant ? Si la r&eacute;ponse est &quot;personne jusqu'au lendemain matin&quot;, votre gestion des &eacute;checs est insuffisante.</p><p id="zrfn4_14">GitHub Actions fournit plusieurs fonctions de statut utilisables dans les conditions <code class="code" id="zrfn4_24">if:</code>. La plus importante pour la gestion des &eacute;checs est <code class="code" id="zrfn4_25">failure()</code>. Elle retourne <code class="code" id="zrfn4_26">true</code> quand au moins un job dont d&eacute;pend le job courant (via <code class="code" id="zrfn4_27">needs:</code>) a &eacute;chou&eacute;.</p><p id="zrfn4_15">Voici les quatre fonctions de statut disponibles :</p><div class="table-wrapper"><table class="wide" id="zrfn4_16"><thead><tr class="ijRowHead" id="zrfn4_28"><th id="zrfn4_33"><p>Fonction</p></th><th id="zrfn4_34"><p>Retourne <code class="code" id="zrfn4_35">true</code> quand...</p></th></tr></thead><tbody><tr id="zrfn4_29"><td id="zrfn4_36"><p><code class="code" id="zrfn4_38">success()</code></p></td><td id="zrfn4_37"><p>Tous les jobs pr&eacute;c&eacute;dents ont r&eacute;ussi (d&eacute;faut)</p></td></tr><tr id="zrfn4_30"><td id="zrfn4_39"><p><code class="code" id="zrfn4_41">failure()</code></p></td><td id="zrfn4_40"><p>Au moins un job pr&eacute;c&eacute;dent a &eacute;chou&eacute;</p></td></tr><tr id="zrfn4_31"><td id="zrfn4_42"><p><code class="code" id="zrfn4_44">always()</code></p></td><td id="zrfn4_43"><p>Toujours, quel que soit le statut</p></td></tr><tr id="zrfn4_32"><td id="zrfn4_45"><p><code class="code" id="zrfn4_47">cancelled()</code></p></td><td id="zrfn4_46"><p>Le workflow a &eacute;t&eacute; annul&eacute;</p></td></tr></tbody></table></div><p id="zrfn4_17">La distinction entre <code class="code" id="zrfn4_48">failure()</code> et <code class="code" id="zrfn4_49">always()</code> est importante. Utilisez <code class="code" id="zrfn4_50">failure()</code> pour les actions de r&eacute;cup&eacute;ration et de notification d'erreur. R&eacute;servez <code class="code" id="zrfn4_51">always()</code> aux actions de nettoyage qui doivent s'ex&eacute;cuter dans tous les cas (lib&eacute;rer des ressources, supprimer des fichiers temporaires).</p><div class="code-block" data-lang="yaml">
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: npx eslint .
+
+  test:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm test
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker build -t app .
+
+  # Ce job ne s'exécute que si un job a échoué
+  notify-failure:
+    name: Notifier l'équipe en cas d'échec
+    needs: [lint, test, build]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Envoyer une notification Slack
+        env:
+          SLACK_WEBHOOK: &gt;-
+            ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          curl -X POST &quot;$SLACK_WEBHOOK&quot; \
+            -H 'Content-type: application/json' \
+            -d '{
+              &quot;text&quot;: &quot;Pipeline en échec sur ${{
+                github.repository
+              }} (branche ${{
+                github.ref_name
+              }}). Auteur: ${{
+                github.actor
+              }}. Voir: ${{
+                github.server_url
+              }}/${{
+                github.repository
+              }}/actions/runs/${{
+                github.run_id
+              }}&quot;
+            }'
+</div><svg aria-roledescription="flowchart-v2" role="graphics-document document" viewBox="0 0 391.0078125 476.015625" height="476.015625" class="flowchart" xmlns="http://www.w3.org/2000/svg" width="391.0078125" id="mermaid"><g><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="4.5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="11" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="-1" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="12" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="-1" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_A_D_0" d="M50.234,62L50.234,66.167C50.234,70.333,50.234,78.667,58.476,88.112C66.717,97.557,83.199,108.113,99.12,118.311C115.041,128.508,130.4,138.345,138.08,143.264L145.76,148.183"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_B_D_1" d="M186.469,62L186.469,66.167C186.469,70.333,186.469,78.667,186.51,84.958C186.552,91.25,186.635,95.5,186.706,99.083C186.776,102.667,186.833,105.584,186.862,107.042L186.89,108.501"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_C_D_2" d="M328.461,62L328.461,66.167C328.461,70.333,328.461,78.667,319.874,88.162C311.287,97.658,294.113,108.316,277.505,118.623C260.898,128.929,244.857,138.884,236.836,143.861L228.816,148.839"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_D_E_3" d="M156.223,205.769L145.034,216.977C133.846,228.185,111.47,250.6,100.282,264.891C89.094,279.182,89.094,285.349,89.094,290.849C89.094,296.349,89.094,301.182,89.094,303.599L89.094,306.016"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_D_F_4" d="M218.605,204.879L230.438,216.235C242.271,227.591,265.936,250.303,277.769,264.743C289.602,279.182,289.602,285.349,289.602,290.849C289.602,296.349,289.602,301.182,289.602,303.599L289.602,306.016"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_F_G_5" d="M289.602,364.016L289.602,368.182C289.602,372.349,289.602,380.682,289.602,386.932C289.602,393.182,289.602,397.349,289.602,400.849C289.602,404.349,289.602,407.182,289.602,408.599L289.602,410.016"></path></g><g class="edgeLabels"><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g transform="translate(89.09375, 273.015625)" class="edgeLabel"><g transform="translate(-28.046875, -12)" class="label"><foreignObject height="24" width="56.09375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>Tous OK</p></span></div></foreignObject></g></g><g transform="translate(289.6015625, 273.015625)" class="edgeLabel"><g transform="translate(-62.5546875, -12)" class="label"><foreignObject height="24" width="125.109375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>Au moins 1 échec</p></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(50.234375, 35)" id="flowchart-A-24476" class="node default"><rect height="54" width="84.46875" y="-27" x="-42.234375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-12.234375, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="24.46875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>lint</p></span></div></foreignObject></g></g><g transform="translate(186.46875, 174.0078125)" id="flowchart-D-24477" class="node default"><polygon transform="translate(-62.0078125,62.0078125)" class="label-container" points="62.0078125,0 124.015625,-62.0078125 62.0078125,-124.015625 0,-62.0078125"></polygon><g transform="translate(-35.0078125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="70.015625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Résultat ?</p></span></div></foreignObject></g></g><g transform="translate(186.46875, 35)" id="flowchart-B-24478" class="node default"><rect height="54" width="88" y="-27" x="-44" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-14, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="28"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>test</p></span></div></foreignObject></g></g><g transform="translate(328.4609375, 35)" id="flowchart-C-24480" class="node default"><rect height="54" width="95.984375" y="-27" x="-47.9921875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-17.9921875, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="35.984375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>build</p></span></div></foreignObject></g></g><g transform="translate(89.09375, 337.015625)" id="flowchart-E-24483" class="node default"><rect height="54" width="145.46875" y="-27" x="-72.734375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-42.734375, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="85.46875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Fin normale</p></span></div></foreignObject></g></g><g transform="translate(289.6015625, 337.015625)" id="flowchart-F-24485" class="node default"><rect height="54" width="155.546875" y="-27" x="-77.7734375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-47.7734375, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="95.546875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>notify-failure</p></span></div></foreignObject></g></g><g transform="translate(289.6015625, 441.015625)" id="flowchart-G-24487" class="node default"><rect height="54" width="186.8125" y="-27" x="-93.40625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-63.40625, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="126.8125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Notification Slack</p></span></div></foreignObject></g></g></g></g></g></svg><p id="zrfn4_20">Notez que le job <code class="code" id="zrfn4_52">notify-failure</code> d&eacute;clare <code class="code" id="zrfn4_53">needs</code> sur tous les jobs du pipeline. C'est n&eacute;cessaire pour que <code class="code" id="zrfn4_54">failure()</code> puisse d&eacute;tecter l'&eacute;chec de n'importe lequel d'entre eux. Sans <code class="code" id="zrfn4_55">needs</code>, le job de notification s'ex&eacute;cuterait en parall&egrave;le des autres et ne pourrait pas conna&icirc;tre leur statut.</p><section class="chapter"><h4 id="exemple-pratique-notification" data-toc="exemple-pratique-notification">Exemple pratique</h4><p id="zrfn4_56">Voici un exemple plus &eacute;labor&eacute; qui inclut des informations de contexte dans la notification :</p><div class="code-block" data-lang="yaml">
+  notify-failure:
+    name: Alerter en cas d'échec
+    needs: [lint, test, build, deploy]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Identifier le job en échec
+        id: failed
+        run: |
+          FAILED_JOBS=&quot;&quot;
+          if [ &quot;${{ needs.lint.result }}&quot; \
+            = &quot;failure&quot; ]; then
+            FAILED_JOBS=&quot;lint&quot;
+          fi
+          if [ &quot;${{ needs.test.result }}&quot; \
+            = &quot;failure&quot; ]; then
+            FAILED_JOBS=&quot;$FAILED_JOBS test&quot;
+          fi
+          if [ &quot;${{ needs.build.result }}&quot; \
+            = &quot;failure&quot; ]; then
+            FAILED_JOBS=&quot;$FAILED_JOBS build&quot;
+          fi
+          if [ &quot;${{ needs.deploy.result }}&quot; \
+            = &quot;failure&quot; ]; then
+            FAILED_JOBS=&quot;$FAILED_JOBS deploy&quot;
+          fi
+          echo &quot;jobs=$FAILED_JOBS&quot; \
+            &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
+
+      - name: Envoyer l'alerte
+        env:
+          SLACK_WEBHOOK: &gt;-
+            ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          curl -X POST &quot;$SLACK_WEBHOOK&quot; \
+            -H 'Content-type: application/json' \
+            -d &quot;{
+              \&quot;text\&quot;: \&quot;Jobs en échec : ${{
+                steps.failed.outputs.jobs
+              }}\&quot;
+            }&quot;
+</div><p id="zrfn4_58">Ce script identifie pr&eacute;cis&eacute;ment quels jobs ont &eacute;chou&eacute; en inspectant <code class="code" id="zrfn4_59">needs.&lt;job&gt;.result</code> pour chacun. L'information est ensuite transmise dans la notification pour que l'&eacute;quipe sache imm&eacute;diatement o&ugrave; regarder.</p></section><section class="chapter"><h4 id="exercice-1" data-toc="exercice-1">Exercice 1</h4><p id="zrfn4_60">&Eacute;crivez un job de notification qui s'ex&eacute;cute en cas d'&eacute;chec d'un pipeline de d&eacute;ploiement et qui envoie un email via l'action <code class="code" id="zrfn4_62">dawidd6/action-send-mail</code>. Le message doit inclure le nom du d&eacute;p&ocirc;t, la branche concern&eacute;e, l'auteur du commit, et un lien vers l'ex&eacute;cution du workflow.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-1" data-toc="correction-exercice-1">Correction exercice 1</h5></div><div class="collapse__content"><div class="code-block" data-lang="yaml">
+  notify-email:
+    name: Notification email en cas d'échec
+    needs: [build, deploy]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Envoyer un email d'alerte
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 587
+          username: &gt;-
+            ${{ secrets.MAIL_USERNAME }}
+          password: &gt;-
+            ${{ secrets.MAIL_PASSWORD }}
+          subject: &gt;-
+            Pipeline en échec - ${{
+              github.repository
+            }}
+          to: equipe-dev@example.com
+          from: ci-bot@example.com
+          body: |
+            Le pipeline CI/CD a échoué.
+
+            Dépôt : ${{ github.repository }}
+            Branche : ${{ github.ref_name }}
+            Auteur : ${{ github.actor }}
+            Commit : ${{ github.sha }}
+
+            Voir les logs :
+            ${{ github.server_url }}/${{
+              github.repository
+            }}/actions/runs/${{
+              github.run_id
+            }}
+</div><p id="zrfn4_64">Les secrets SMTP sont pass&eacute;s via <code class="code" id="zrfn4_65">secrets</code> pour ne jamais appara&icirc;tre dans les logs. Le lien vers l'ex&eacute;cution est construit dynamiquement gr&acirc;ce aux contextes GitHub.</p></div></div></section></section></section><section class="chapter"><h3 id="produire-des-r-sum-s-lisibles-avec-github-step-summary" data-toc="produire-des-r-sum-s-lisibles-avec-github-step-summary">Produire des r&eacute;sum&eacute;s lisibles avec <code class="code" id="zrfn4_72">GITHUB_STEP_SUMMARY</code></h3><p id="zrfn4_67">Avez-vous d&eacute;j&agrave; pass&eacute; 10 minutes &agrave; fouiller dans les logs d'un workflow pour comprendre pourquoi il a &eacute;chou&eacute; ? Les logs bruts sont verbeux, techniques, et souvent noy&eacute;s dans des informations de diagnostic inutiles.</p><p id="zrfn4_68">La variable <code class="code" id="zrfn4_73">GITHUB_STEP_SUMMARY</code> permet de publier un r&eacute;sum&eacute; en Markdown directement visible dans la page de l'ex&eacute;cution du workflow, sans avoir &agrave; ouvrir les logs d&eacute;taill&eacute;s. C'est l'&eacute;quivalent d'un tableau de bord pour chaque ex&eacute;cution.</p><div class="code-block" data-lang="yaml">
+steps:
+  - name: Lancer les tests
+    id: tests
+    run: |
+      npm test -- --json &gt; test-results.json \
+        2&gt;&amp;1 || true
+
+  - name: Publier le résumé des tests
+    if: always()
+    run: |
+      echo &quot;## Résultats des tests&quot; \
+        &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+      echo &quot;&quot; &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+
+      TOTAL=$(jq '.numTotalTests' \
+        test-results.json)
+      PASSED=$(jq '.numPassedTests' \
+        test-results.json)
+      FAILED=$(jq '.numFailedTests' \
+        test-results.json)
+
+      echo &quot;| Métrique | Valeur |&quot; \
+        &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+      echo &quot;|---|---|&quot; \
+        &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+      echo &quot;| Total | $TOTAL |&quot; \
+        &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+      echo &quot;| Réussis | $PASSED |&quot; \
+        &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+      echo &quot;| Échoués | $FAILED |&quot; \
+        &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+
+      if [ &quot;$FAILED&quot; -gt 0 ]; then
+        echo &quot;&quot; &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+        echo &quot;### Tests en échec&quot; \
+          &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+        jq -r \
+          '.testResults[]
+            .assertionResults[]
+            | select(.status==&quot;failed&quot;)
+            | &quot;- \(.fullName)&quot;' \
+          test-results.json \
+          &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+      fi
+</div><p id="zrfn4_70">Le r&eacute;sum&eacute; s'affiche directement sur la page du workflow run dans GitHub, dans une section d&eacute;di&eacute;e. Il supporte tout le Markdown standard : titres, tableaux, listes, liens, et m&ecirc;me des images.</p><p id="zrfn4_71">Pensez &agrave; utiliser <code class="code" id="zrfn4_74">GITHUB_STEP_SUMMARY</code> de mani&egrave;re syst&eacute;matique pour les informations cl&eacute;s : r&eacute;sultats de tests, taille de l'image Docker construite, URL de d&eacute;ploiement, r&eacute;sultats de scan de s&eacute;curit&eacute;. Cela transforme la page du workflow d'un mur de logs en un rapport concis.</p></section><section class="chapter"><h3 id="continue-on-error-pour-les-tapes-non-bloquantes" data-toc="continue-on-error-pour-les-tapes-non-bloquantes"><code class="code" id="zrfn4_81">continue-on-error</code> pour les &eacute;tapes non bloquantes</h3><p id="zrfn4_76">Certaines &eacute;tapes d'un pipeline sont importantes mais ne doivent pas bloquer la suite en cas d'&eacute;chec. L'upload d'un rapport de couverture, l'envoi d'une notification, ou la mise &agrave; jour d'un badge de statut sont des exemples typiques. Si le serveur de couverture est temporairement indisponible, il serait absurde de bloquer un d&eacute;ploiement critique.</p><p id="zrfn4_77">L'option <code class="code" id="zrfn4_82">continue-on-error: true</code> permet de marquer un step ou un job comme non bloquant. Le step s'ex&eacute;cute normalement, et s'il &eacute;choue, le workflow continue sans consid&eacute;rer cela comme un &eacute;chec global.</p><div class="code-block" data-lang="yaml">
+steps:
+  - name: Lancer les tests
+    run: npm test
+
+  # Non bloquant : l'upload de couverture
+  # ne doit pas bloquer le pipeline
+  - name: Uploader la couverture
+    if: always()
+    continue-on-error: true
+    uses: actions/upload-artifact@v4
+    with:
+      name: coverage
+      path: coverage/
+
+  # Non bloquant : la notification n'est
+  # pas critique
+  - name: Notifier Slack du succès
+    continue-on-error: true
+    env:
+      SLACK_WEBHOOK: &gt;-
+        ${{ secrets.SLACK_WEBHOOK_URL }}
+    run: |
+      curl -X POST &quot;$SLACK_WEBHOOK&quot; \
+        -H 'Content-type: application/json' \
+        -d '{&quot;text&quot;: &quot;Tests OK&quot;}'
+
+  # Bloquant : le build doit réussir
+  - name: Build de l'application
+    run: npm run build
+</div><p id="zrfn4_79">Attention &agrave; ne pas abuser de <code class="code" id="zrfn4_83">continue-on-error</code>. Si vous l'utilisez sur des &eacute;tapes critiques (tests, lint, build), vous masquez des &eacute;checs r&eacute;els et votre pipeline perd sa raison d'&ecirc;tre. La r&egrave;gle est : <code class="code" id="zrfn4_84">continue-on-error</code> uniquement pour les &eacute;tapes de reporting, notification et nettoyage.</p><section class="chapter"><h4 id="exercice-2" data-toc="exercice-2">Exercice 2</h4><p id="zrfn4_85">Le pipeline suivant a un probl&egrave;me : si l'upload du rapport de couverture &eacute;choue (ce qui arrive parfois &agrave; cause de limites de taux), tout le pipeline est marqu&eacute; comme &eacute;chou&eacute; et le d&eacute;ploiement est bloqu&eacute;. Corrigez le probl&egrave;me sans perdre la visibilit&eacute; sur les &eacute;checs d'upload.</p><div class="code-block" data-lang="yaml">
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+
+  deploy:
+    needs: test
+    runs-on: [self-hosted, deploy]
+    steps:
+      - run: docker compose up -d
+</div><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-2" data-toc="correction-exercice-2">Correction exercice 2</h5></div><div class="collapse__content"><div class="code-block" data-lang="yaml">
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Lancer les tests
+        run: npm test
+
+      - name: Uploader le rapport de couverture
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+
+      - name: Signaler l'échec d'upload
+        if: &gt;-
+          steps.upload.outcome == 'failure'
+        run: |
+          echo &quot;::warning::L'upload du rapport \
+            de couverture a échoué&quot;
+          echo &quot;## Avertissement&quot; \
+            &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+          echo &quot;L'upload du rapport de couverture \
+            a échoué. Les tests ont réussi.&quot; \
+            &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+
+  deploy:
+    needs: test
+    runs-on: [self-hosted, linux, deploy]
+    steps:
+      - name: Deployer l'application
+        run: docker compose up -d
+</div><p id="zrfn4_89">L'ajout de <code class="code" id="zrfn4_90">continue-on-error: true</code> et <code class="code" id="zrfn4_91">if: always()</code> sur le step d'upload garantit que son &eacute;chec ne bloque pas le pipeline. Le step suivant utilise une annotation <code class="code" id="zrfn4_92">::warning::</code> pour signaler le probl&egrave;me dans les logs sans le traiter comme une erreur. Le r&eacute;sum&eacute; <code class="code" id="zrfn4_93">GITHUB_STEP_SUMMARY</code> documente l'incident pour quiconque consulte l'ex&eacute;cution.</p></div></div></section></section></section><section class="chapter"><h3 id="strat-gie-de-rollback" data-toc="strat-gie-de-rollback">Strat&eacute;gie de rollback</h3><p id="zrfn4_94">Que se passe-t-il quand votre d&eacute;ploiement r&eacute;ussit techniquement (les conteneurs d&eacute;marrent) mais que l'application ne fonctionne pas correctement (le health check passe mais une fonctionnalit&eacute; critique est cass&eacute;e) ? Vous avez besoin d'un m&eacute;canisme de rollback : revenir &agrave; la version pr&eacute;c&eacute;dente rapidement et de mani&egrave;re fiable.</p><p id="zrfn4_95">La strat&eacute;gie la plus simple avec Docker Compose et GHCR consiste &agrave; conserver le tag de la derni&egrave;re version stable et &agrave; pouvoir le red&eacute;ployer &agrave; la demande via <code class="code" id="zrfn4_99">workflow_dispatch</code>.</p><div class="code-block" data-lang="yaml">
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_tag:
+        description: &gt;-
+          Tag de l'image à redéployer
+          (ex: abc1234)
+        required: true
+        type: string
+
+jobs:
+  rollback:
+    name: Rollback vers une version précédente
+    runs-on: [self-hosted, linux, deploy]
+    environment:
+      name: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Se connecter à GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Redéployer la version cible
+        env:
+          IMAGE_TAG: &gt;-
+            ${{ inputs.target_tag }}
+        run: |
+          docker compose pull
+          docker compose up -d \
+            --remove-orphans
+
+      - name: Vérifier la santé
+        run: |
+          sleep 10
+          curl --fail --retry 5 \
+            --retry-delay 5 \
+            http://localhost:3000/health
+
+      - name: Confirmer le rollback
+        run: |
+          echo &quot;## Rollback effectué&quot; \
+            &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+          echo &quot;Version déployée : \
+            ${{ inputs.target_tag }}&quot; \
+            &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+</div><p id="zrfn4_97">Ce workflow est d&eacute;clench&eacute; manuellement via l'interface GitHub Actions. L'op&eacute;rateur saisit le tag de l'image &agrave; red&eacute;ployer, le workflow tire cette version depuis GHCR et la d&eacute;ploie. Le health check confirme que l'application fonctionne.</p><p id="zrfn4_98">Pour que cette strat&eacute;gie fonctionne, il faut que vos images Docker soient tagu&eacute;es de mani&egrave;re tra&ccedil;able (par SHA de commit ou num&eacute;ro de version) et conserv&eacute;es dans le registre suffisamment longtemps. Ne supprimez pas les anciennes images automatiquement sans garder au moins les 5 &agrave; 10 derni&egrave;res versions.</p></section></section><section class="chapter"><h2 id="exercice-final" data-toc="exercice-final">Exercice final</h2><p id="zrfn4_100">Votre &eacute;quipe d&eacute;ploie une application web en production via GitHub Actions et Docker Compose. Actuellement, quand le d&eacute;ploiement &eacute;choue, personne n'est pr&eacute;venu et il n'existe aucun m&eacute;canisme de rollback. Le health check est un simple <code class="code" id="zrfn4_105">curl</code> sans retry.</p><p id="zrfn4_101">&Eacute;crivez deux workflows complets :</p><p id="zrfn4_102">Un workflow de d&eacute;ploiement (<code class="code" id="zrfn4_106">cd.yml</code>) qui inclut un health check robuste avec retries, une notification Slack en cas d'&eacute;chec, et un r&eacute;sum&eacute; de d&eacute;ploiement via <code class="code" id="zrfn4_107">GITHUB_STEP_SUMMARY</code>.</p><p id="zrfn4_103">Un workflow de rollback (<code class="code" id="zrfn4_108">rollback.yml</code>) d&eacute;clench&eacute; manuellement, qui permet de revenir &agrave; n'importe quelle version pr&eacute;c&eacute;dente et qui v&eacute;rifie la sant&eacute; de l'application apr&egrave;s le rollback.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-final" data-toc="correction-exercice-final">Correction exercice final</h3></div><div class="collapse__content"><p id="zrfn4_109"><span class="control" id="zrfn4_114">Workflow de d&eacute;ploiement :</span></p><div class="code-block" data-lang="yaml">
+# .github/workflows/cd.yml
+name: Deploiement continu
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '*.md']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build et push
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image_tag: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: &gt;-
+            ghcr.io/${{
+              github.repository
+            }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: Deploiement production
+    needs: build
+    runs-on: [self-hosted, linux, deploy]
+    timeout-minutes: 10
+    environment:
+      name: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Se connecter à GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Deployer
+        env:
+          IMAGE_TAG: &gt;-
+            ${{ needs.build.outputs.image_tag }}
+        run: |
+          docker compose pull
+          docker compose up -d \
+            --remove-orphans
+          docker image prune -f
+
+      - name: Vérifier la santé
+        id: health
+        run: |
+          sleep 15
+          HTTP_CODE=$(curl -s -o /dev/null \
+            -w '%{http_code}' \
+            --retry 5 --retry-delay 5 \
+            --retry-all-errors \
+            http://localhost:3000/health)
+          if [ &quot;$HTTP_CODE&quot; != &quot;200&quot; ]; then
+            echo &quot;Health check échoué: $HTTP_CODE&quot;
+            exit 1
+          fi
+          echo &quot;Health check OK&quot;
+
+      - name: Résumé du déploiement
+        if: success()
+        run: |
+          echo &quot;## Deploiement réussi&quot; \
+            &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+          echo &quot;&quot; &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+          echo &quot;| Info | Valeur |&quot; \
+            &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+          echo &quot;|---|---|&quot; \
+            &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+          echo &quot;| Image | \`${{
+            needs.build.outputs.image_tag
+          }}\` |&quot; &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+          echo &quot;| Auteur | ${{
+            github.actor
+          }} |&quot; &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+          echo &quot;| Date | $(date -u) |&quot; \
+            &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+
+  notify-failure:
+    name: Alerte en cas d'échec
+    needs: [build, deploy]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notifier Slack
+        env:
+          SLACK_WEBHOOK: &gt;-
+            ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          curl -X POST &quot;$SLACK_WEBHOOK&quot; \
+            -H 'Content-type: application/json' \
+            -d '{
+              &quot;text&quot;: &quot;Deploiement échoué sur ${{
+                github.repository
+              }}. Auteur: ${{
+                github.actor
+              }}. Lien: ${{
+                github.server_url
+              }}/${{
+                github.repository
+              }}/actions/runs/${{
+                github.run_id
+              }}&quot;
+            }'
+</div><p id="zrfn4_111"><span class="control" id="zrfn4_115">Workflow de rollback :</span></p><div class="code-block" data-lang="yaml">
+# .github/workflows/rollback.yml
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_tag:
+        description: &gt;-
+          SHA du commit à redéployer
+        required: true
+        type: string
+      reason:
+        description: 'Raison du rollback'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    name: Rollback production
+    runs-on: [self-hosted, linux, deploy]
+    timeout-minutes: 10
+    environment:
+      name: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Se connecter à GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Rollback vers la version cible
+        env:
+          IMAGE_TAG: &gt;-
+            ${{ inputs.target_tag }}
+        run: |
+          docker compose pull
+          docker compose up -d \
+            --remove-orphans
+
+      - name: Vérifier la santé
+        run: |
+          sleep 15
+          curl --fail --retry 5 \
+            --retry-delay 5 \
+            --retry-all-errors \
+            http://localhost:3000/health
+
+      - name: Résumé du rollback
+        run: |
+          echo &quot;## Rollback effectué&quot; \
+            &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+          echo &quot;&quot; &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+          echo &quot;- **Version** : \`${{
+            inputs.target_tag
+          }}\`&quot; &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+          echo &quot;- **Raison** : ${{
+            inputs.reason
+          }}&quot; &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+          echo &quot;- **Opérateur** : ${{
+            github.actor
+          }}&quot; &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+          echo &quot;- **Date** : $(date -u)&quot; \
+            &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+</div><p id="zrfn4_113">Le workflow de d&eacute;ploiement inclut un health check robuste avec retry et gestion du code HTTP, un r&eacute;sum&eacute; Markdown, et un job de notification s&eacute;par&eacute;. Le workflow de rollback demande une raison (pour la tra&ccedil;abilit&eacute;), utilise les m&ecirc;mes m&eacute;canismes de health check, et documente chaque rollback dans le r&eacute;sum&eacute; du workflow.</p></div></div></section></section><section class="chapter"><h2 id="conclusion-de-la-partie" data-toc="conclusion-de-la-partie">Conclusion de la partie</h2><p id="zrfn4_116">La gestion des &eacute;checs est ce qui s&eacute;pare un pipeline amateur d'un pipeline professionnel. Les notifications garantissent que l'&eacute;quipe est inform&eacute;e imm&eacute;diatement. Les r&eacute;sum&eacute;s <code class="code" id="zrfn4_117">GITHUB_STEP_SUMMARY</code> rendent les diagnostics accessibles sans fouiller les logs. L'option <code class="code" id="zrfn4_118">continue-on-error</code> emp&ecirc;che les &eacute;tapes non critiques de bloquer le pipeline. Et le workflow de rollback offre un filet de s&eacute;curit&eacute; quand un d&eacute;ploiement tourne mal. En combinant ces quatre m&eacute;canismes, vous construisez des pipelines qui savent &eacute;chouer proprement, ce qui est tout aussi important que de savoir r&eacute;ussir.</p></section><div class="last-modified">18 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-08-03.html" class="navigation-links__prev">S&eacute;curit&eacute; des workflows</a><a href="module-08-05.html" class="navigation-links__next">Anti-patterns &agrave; &eacute;viter</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

@@ -1,0 +1,517 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-03-22T17:12:27.052564"><title>TP : Refactoriser un pipeline monolithique en workflows li&eacute;s | CI/CD avec Github Actions</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"tape-1-analyser-le-workflow-monolithique","level":0,"title":"Étape 1 : Analyser le workflow monolithique","anchor":"#tape-1-analyser-le-workflow-monolithique"},{"id":"tape-2-cr-er-le-workflow-r-utilisable","level":0,"title":"Étape 2 : Créer le workflow réutilisable","anchor":"#tape-2-cr-er-le-workflow-r-utilisable"},{"id":"tape-3-cr-er-le-workflow-ci","level":0,"title":"Étape 3 : Créer le workflow CI","anchor":"#tape-3-cr-er-le-workflow-ci"},{"id":"tape-4-cr-er-le-workflow-cd","level":0,"title":"Étape 4 : Créer le workflow CD","anchor":"#tape-4-cr-er-le-workflow-cd"},{"id":"tape-5-ajouter-le-d-ploiement-d-urgence","level":0,"title":"Étape 5 : Ajouter le déploiement d\u0027urgence","anchor":"#tape-5-ajouter-le-d-ploiement-d-urgence"},{"id":"correction-du-tp","level":0,"title":"Correction du TP","anchor":"#correction-du-tp"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="TP : Refactoriser un pipeline monolithique en workflows li&eacute;s | CI/CD avec Github Actions"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="CI/CD avec Github Actions Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-04-98-tp.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="TP : Refactoriser un pipeline monolithique en workflows li&eacute;s | CI/CD avec Github Actions"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-04-98-tp.html#webpage",
+    "url": "writerside-documentation/module-04-98-tp.html",
+    "name": "TP : Refactoriser un pipeline monolithique en workflows li&eacute;s | CI/CD avec Github Actions",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "CI/CD avec Github Actions Help"
+}</script><!-- End Schema.org --></head><body data-id="module-04-98-TP" data-main-title="TP : Refactoriser un pipeline monolithique en workflows liés" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-04-00.md|Module 4 : Lier des workflows et partager des données"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>CI/CD avec Github Actions  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-04-98-TP" id="module-04-98-TP.md">TP : Refactoriser un pipeline monolithique en workflows liés</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><section class="chapter"><h3 id="contexte-du-tp" data-toc="contexte-du-tp">Contexte du TP</h3><p id="kch3ww_14">Vous venez d'int&eacute;grer l'&eacute;quipe DevOps de la soci&eacute;t&eacute; FreshMarket, une startup qui d&eacute;veloppe une application web de livraison de produits frais. L'application est compos&eacute;e d'un backend Node.js avec une base de donn&eacute;es PostgreSQL.</p><p id="kch3ww_15">L'&eacute;quipe pr&eacute;c&eacute;dente a mis en place un pipeline CI/CD fonctionnel, mais tout est regroup&eacute; dans un unique fichier workflow de plus de 200 lignes. Ce fichier est devenu un cauchemar de maintenance : chaque modification risque de casser quelque chose, personne ne comprend l'ensemble du fichier, et il est impossible de r&eacute;utiliser une partie du pipeline pour un autre projet.</p><p id="kch3ww_16">Votre responsable vous demande de refactoriser ce pipeline en plusieurs workflows li&eacute;s, maintenables et r&eacute;utilisables. Vous devez pr&eacute;server le comportement actuel tout en am&eacute;liorant l'architecture.</p></section><section class="chapter"><h3 id="objectifs-du-tp" data-toc="objectifs-du-tp">Objectifs du TP</h3><ol class="list _decimal" id="kch3ww_17" type="1"><li class="list__item" id="kch3ww_18"><p id="kch3ww_22">Analyser un workflow monolithique et identifier les blocs fonctionnels</p></li><li class="list__item" id="kch3ww_19"><p id="kch3ww_23">Cr&eacute;er un workflow r&eacute;utilisable pour le setup et le lint</p></li><li class="list__item" id="kch3ww_20"><p id="kch3ww_24">D&eacute;couper le workflow en un pipeline CI (pull request) et un pipeline CD (merge dans main)</p></li><li class="list__item" id="kch3ww_21"><p id="kch3ww_25">Lier les workflows et v&eacute;rifier que les donn&eacute;es circulent correctement entre eux</p></li></ol></section><section class="chapter"><h3 id="dur-e-estim-e" data-toc="dur-e-estim-e">Dur&eacute;e estim&eacute;e</h3><p id="kch3ww_26">3 heures</p></section><section class="chapter"><h3 id="pr-requis-techniques" data-toc="pr-requis-techniques">Pr&eacute;requis techniques</h3><ul class="list _bullet" id="kch3ww_27"><li class="list__item" id="kch3ww_28"><p id="kch3ww_31">Un compte GitHub avec un d&eacute;p&ocirc;t de test</p></li><li class="list__item" id="kch3ww_29"><p id="kch3ww_32">Connaissances des modules 1 &agrave; 3 de ce cours</p></li><li class="list__item" id="kch3ww_30"><p id="kch3ww_33">Notions de base de Node.js (pour comprendre les commandes <code class="code" id="kch3ww_34">npm</code>)</p></li></ul></section></section><section class="chapter"><h2 id="tape-1-analyser-le-workflow-monolithique" data-toc="tape-1-analyser-le-workflow-monolithique">&Eacute;tape 1 : Analyser le workflow monolithique</h2><section class="chapter"><h3 id="1-1-lire-et-comprendre-le-workflow-existant" data-toc="1-1-lire-et-comprendre-le-workflow-existant">1.1 Lire et comprendre le workflow existant</h3><p id="kch3ww_37">Voici le workflow monolithique actuel de FreshMarket. Lisez-le attentivement et identifiez les blocs fonctionnels.</p><div class="code-block" data-lang="yaml">
+# .github/workflows/pipeline.yml
+name: Pipeline FreshMarket
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+env:
+  NODE_VERSION: '20'
+  REGISTRY: ghcr.io
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+
+      - uses: actions/cache@v5
+        id: cache
+        with:
+          path: node_modules
+          key: &gt;-
+            deps-${{ runner.os }}-
+            ${{ hashFiles('package-lock.json') }}
+
+      - name: Installer les dépendances
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: npm ci
+
+      - name: ESLint
+        run: npx eslint . --max-warnings 0
+
+      - name: Prettier
+        run: npx prettier --check .
+
+  test:
+    name: Tests
+    needs: lint
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: freshmarket_test
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: testpass
+        ports:
+          - 5432:5432
+        options: &gt;-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+
+      - uses: actions/cache@v5
+        id: cache
+        with:
+          path: node_modules
+          key: &gt;-
+            deps-${{ runner.os }}-
+            ${{ hashFiles('package-lock.json') }}
+
+      - name: Installer les dépendances
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: npm ci
+
+      - name: Lancer les tests
+        run: npm test
+        env:
+          DATABASE_URL: &gt;-
+            postgresql://test:testpass@localhost:5432/freshmarket_test
+
+      - name: Rapport de couverture
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 7
+
+  build:
+    name: Build et Push Docker
+    needs: test
+    if: &gt;-
+      github.event_name == 'push'
+      &amp;&amp; github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image_tag: ${{ steps.meta.outputs.tags }}
+      image_digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Métadonnées
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: &gt;-
+            ghcr.io/${{ github.repository }}
+          tags: |
+            type=sha,prefix=
+            type=ref,event=branch
+
+      - name: Build et push
+        id: push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  security:
+    name: Scan Trivy
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Scan de sécurité
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: &gt;-
+            ghcr.io/${{ github.repository }}@${{ needs.build.outputs.image_digest }}
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+          severity: 'CRITICAL,HIGH'
+          exit-code: '1'
+
+      - name: Upload SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: 'trivy-results.sarif'
+
+  deploy:
+    name: Déploiement
+    needs: security
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, deploy]
+    environment:
+      name: production
+      url: https://freshmarket.example.com
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Déployer
+        run: |
+          IMAGE_TAG=&quot;${{ needs.build.outputs.image_tag }}&quot;
+          export IMAGE_TAG
+          docker compose pull
+          docker compose up -d --remove-orphans
+          docker image prune -f
+
+      - name: Vérifier la santé
+        run: |
+          sleep 10
+          curl --fail --retry 5 --retry-delay 5 \
+            http://localhost:3000/health
+</div></section><section class="chapter"><h3 id="1-2-identifier-les-blocs-fonctionnels" data-toc="1-2-identifier-les-blocs-fonctionnels">1.2 Identifier les blocs fonctionnels</h3><p id="kch3ww_39">Sur papier ou dans un fichier texte, r&eacute;pondez aux questions suivantes :</p><ol class="list _decimal" id="kch3ww_40" type="1"><li class="list__item" id="kch3ww_41"><p id="kch3ww_46">Quels steps sont dupliqu&eacute;s entre les jobs <code class="code" id="kch3ww_47">lint</code> et <code class="code" id="kch3ww_48">test</code>?</p></li><li class="list__item" id="kch3ww_42"><p id="kch3ww_49">Quels jobs ne doivent s'ex&eacute;cuter que sur <code class="code" id="kch3ww_50">main</code>?</p></li><li class="list__item" id="kch3ww_43"><p id="kch3ww_51">Quels jobs doivent s'ex&eacute;cuter sur les pull requests ?</p></li><li class="list__item" id="kch3ww_44"><p id="kch3ww_52">Quel job n&eacute;cessite un runner auto-h&eacute;berg&eacute; ?</p></li><li class="list__item" id="kch3ww_45"><p id="kch3ww_53">Comment les donn&eacute;es circulent-elles entre les jobs (outputs, artefacts) ?</p></li></ol></section></section><section class="chapter"><h2 id="tape-2-cr-er-le-workflow-r-utilisable" data-toc="tape-2-cr-er-le-workflow-r-utilisable">&Eacute;tape 2 : Cr&eacute;er le workflow r&eacute;utilisable</h2><section class="chapter"><h3 id="2-1-extraire-le-setup-commun" data-toc="2-1-extraire-le-setup-commun">2.1 Extraire le setup commun</h3><p id="kch3ww_56">Les jobs <code class="code" id="kch3ww_59">lint</code> et <code class="code" id="kch3ww_60">test</code> partagent les m&ecirc;mes steps de setup : checkout, setup-node, cache et installation des d&eacute;pendances. Cr&eacute;ez un workflow r&eacute;utilisable <code class="code" id="kch3ww_61">reusable-setup.yml</code> qui encapsule cette logique.</p><p id="kch3ww_57">Le workflow doit :</p><ul class="list _bullet" id="kch3ww_58"><li class="list__item" id="kch3ww_62"><p id="kch3ww_65">Accepter un input <code class="code" id="kch3ww_66">node_version</code> (string, d&eacute;faut '20')</p></li><li class="list__item" id="kch3ww_63"><p id="kch3ww_67">Retourner un output <code class="code" id="kch3ww_68">cache_hit</code> indiquant si le cache a &eacute;t&eacute; utilis&eacute;</p></li><li class="list__item" id="kch3ww_64"><p id="kch3ww_69">Effectuer le checkout, le setup Node.js, la gestion du cache, et l'installation conditionnelle des d&eacute;pendances</p></li></ul></section><section class="chapter"><h3 id="2-2-cr-er-une-action-composite-pour-le-setup" data-toc="2-2-cr-er-une-action-composite-pour-le-setup">2.2 Cr&eacute;er une action composite pour le setup</h3><p id="kch3ww_70">En alternative (ou en compl&eacute;ment) du workflow r&eacute;utilisable, cr&eacute;ez une action composite <code class="code" id="kch3ww_72">.github/actions/setup-projet/action.yml</code> qui effectue le m&ecirc;me setup. Cette action sera utilisable directement dans les steps des jobs.</p><aside class="prompt" data-type="tip" data-title="" id="kch3ww_71"><p>L'action composite est souvent plus pratique que le workflow r&eacute;utilisable quand vous avez besoin d'ajouter des steps suppl&eacute;mentaires apr&egrave;s le setup dans le m&ecirc;me job. Avec `workflow_call`, le job entier est d&eacute;l&eacute;gu&eacute; au workflow r&eacute;utilisable et vous ne pouvez pas ajouter de steps.</p></aside></section></section><section class="chapter"><h2 id="tape-3-cr-er-le-workflow-ci" data-toc="tape-3-cr-er-le-workflow-ci">&Eacute;tape 3 : Cr&eacute;er le workflow CI</h2><section class="chapter"><h3 id="3-1-crire-le-workflow-ci" data-toc="3-1-crire-le-workflow-ci">3.1 &Eacute;crire le workflow CI</h3><p id="kch3ww_75">Cr&eacute;ez le fichier <code class="code" id="kch3ww_77">.github/workflows/ci.yml</code> qui :</p><ul class="list _bullet" id="kch3ww_76"><li class="list__item" id="kch3ww_78"><p id="kch3ww_82">Se d&eacute;clenche sur les pull requests vers <code class="code" id="kch3ww_83">main</code> et les push sur <code class="code" id="kch3ww_84">main</code> et <code class="code" id="kch3ww_85">develop</code></p></li><li class="list__item" id="kch3ww_79"><p id="kch3ww_86">Filtre avec <code class="code" id="kch3ww_87">paths-ignore</code> pour ignorer <code class="code" id="kch3ww_88">docs/**</code> et <code class="code" id="kch3ww_89">*.md</code></p></li><li class="list__item" id="kch3ww_80"><p id="kch3ww_90">Contient un job <code class="code" id="kch3ww_91">lint</code> qui utilise l'action composite puis lance ESLint et Prettier</p></li><li class="list__item" id="kch3ww_81"><p id="kch3ww_92">Contient un job <code class="code" id="kch3ww_93">test</code> qui d&eacute;pend de <code class="code" id="kch3ww_94">lint</code>, lance un service PostgreSQL, utilise l'action composite, ex&eacute;cute les tests, et uploade le rapport de couverture</p></li></ul></section><section class="chapter"><h3 id="3-2-tester-le-workflow-ci" data-toc="3-2-tester-le-workflow-ci">3.2 Tester le workflow CI</h3><p id="kch3ww_95">Poussez votre code sur une branche de feature et ouvrez une pull request vers <code class="code" id="kch3ww_97">main</code>. V&eacute;rifiez dans l'onglet Actions que :</p><ul class="list _bullet" id="kch3ww_96"><li class="list__item" id="kch3ww_98"><p id="kch3ww_102">Le lint s'ex&eacute;cute en premier</p></li><li class="list__item" id="kch3ww_99"><p id="kch3ww_103">Les tests s'ex&eacute;cutent apr&egrave;s le lint</p></li><li class="list__item" id="kch3ww_100"><p id="kch3ww_104">Le rapport de couverture est bien upload&eacute; comme artefact</p></li><li class="list__item" id="kch3ww_101"><p id="kch3ww_105">Les jobs de build, s&eacute;curit&eacute; et d&eacute;ploiement ne s'ex&eacute;cutent pas</p></li></ul></section></section><section class="chapter"><h2 id="tape-4-cr-er-le-workflow-cd" data-toc="tape-4-cr-er-le-workflow-cd">&Eacute;tape 4 : Cr&eacute;er le workflow CD</h2><section class="chapter"><h3 id="4-1-crire-le-workflow-cd" data-toc="4-1-crire-le-workflow-cd">4.1 &Eacute;crire le workflow CD</h3><p id="kch3ww_109">Cr&eacute;ez le fichier <code class="code" id="kch3ww_111">.github/workflows/cd.yml</code> qui :</p><ul class="list _bullet" id="kch3ww_110"><li class="list__item" id="kch3ww_112"><p id="kch3ww_118">Se d&eacute;clenche via <code class="code" id="kch3ww_119">workflow_run</code> quand le workflow &quot;CI&quot; se termine sur la branche <code class="code" id="kch3ww_120">main</code></p></li><li class="list__item" id="kch3ww_113"><p id="kch3ww_121">V&eacute;rifie que le CI a r&eacute;ussi avant de continuer</p></li><li class="list__item" id="kch3ww_114"><p id="kch3ww_122">Contient le job <code class="code" id="kch3ww_123">build</code> (build et push Docker vers GHCR)</p></li><li class="list__item" id="kch3ww_115"><p id="kch3ww_124">Contient le job <code class="code" id="kch3ww_125">security</code> (scan Trivy)</p></li><li class="list__item" id="kch3ww_116"><p id="kch3ww_126">Contient le job <code class="code" id="kch3ww_127">deploy</code> (d&eacute;ploiement via docker compose sur le runner auto-h&eacute;berg&eacute;)</p></li><li class="list__item" id="kch3ww_117"><p id="kch3ww_128">Utilise <code class="code" id="kch3ww_129">concurrency</code> pour &eacute;viter les d&eacute;ploiements simultan&eacute;s</p></li></ul></section><section class="chapter"><h3 id="4-2-g-rer-la-circulation-des-donn-es" data-toc="4-2-g-rer-la-circulation-des-donn-es">4.2 G&eacute;rer la circulation des donn&eacute;es</h3><p id="kch3ww_130">Le workflow CD doit r&eacute;cup&eacute;rer des informations du CI et les transmettre entre ses propres jobs. Identifiez et impl&eacute;mentez :</p><ul class="list _bullet" id="kch3ww_131"><li class="list__item" id="kch3ww_132"><p id="kch3ww_135">Comment le job <code class="code" id="kch3ww_136">security</code> r&eacute;cup&egrave;re le digest de l'image produite par le job <code class="code" id="kch3ww_137">build</code></p></li><li class="list__item" id="kch3ww_133"><p id="kch3ww_138">Comment le job <code class="code" id="kch3ww_139">deploy</code> r&eacute;cup&egrave;re le tag de l'image produite par le job <code class="code" id="kch3ww_140">build</code></p></li><li class="list__item" id="kch3ww_134"><p id="kch3ww_141">Comment les outputs circulent entre les jobs</p></li></ul></section><section class="chapter"><h3 id="4-3-tester-le-workflow-cd" data-toc="4-3-tester-le-workflow-cd">4.3 Tester le workflow CD</h3><p id="kch3ww_142">Mergez votre pull request dans <code class="code" id="kch3ww_144">main</code> et v&eacute;rifiez que :</p><ul class="list _bullet" id="kch3ww_143"><li class="list__item" id="kch3ww_145"><p id="kch3ww_149">Le workflow CI se d&eacute;clenche et r&eacute;ussit</p></li><li class="list__item" id="kch3ww_146"><p id="kch3ww_150">Le workflow CD se d&eacute;clenche automatiquement apr&egrave;s le CI</p></li><li class="list__item" id="kch3ww_147"><p id="kch3ww_151">Les jobs s'encha&icirc;nent dans le bon ordre</p></li><li class="list__item" id="kch3ww_148"><p id="kch3ww_152">Le d&eacute;ploiement s'ex&eacute;cute sur le runner auto-h&eacute;berg&eacute; (ou simulez avec un runner GitHub-hosted si vous n'avez pas de runner auto-h&eacute;berg&eacute;)</p></li></ul></section></section><section class="chapter"><h2 id="tape-5-ajouter-le-d-ploiement-d-urgence" data-toc="tape-5-ajouter-le-d-ploiement-d-urgence">&Eacute;tape 5 : Ajouter le d&eacute;ploiement d'urgence</h2><section class="chapter"><h3 id="5-1-workflow-de-d-ploiement-d-urgence" data-toc="5-1-workflow-de-d-ploiement-d-urgence">5.1 Workflow de d&eacute;ploiement d'urgence</h3><p id="kch3ww_155">Cr&eacute;ez un workflow <code class="code" id="kch3ww_157">emergency-deploy.yml</code> d&eacute;clench&eacute; par <code class="code" id="kch3ww_158">repository_dispatch</code> de type <code class="code" id="kch3ww_159">emergency-deploy</code>. Ce workflow doit :</p><ul class="list _bullet" id="kch3ww_156"><li class="list__item" id="kch3ww_160"><p id="kch3ww_164">Lire la version &agrave; d&eacute;ployer depuis le <code class="code" id="kch3ww_165">client_payload</code></p></li><li class="list__item" id="kch3ww_161"><p id="kch3ww_166">Utiliser le m&ecirc;me groupe de <code class="code" id="kch3ww_167">concurrency</code> que le CD pour &eacute;viter les conflits</p></li><li class="list__item" id="kch3ww_162"><p id="kch3ww_168">Ex&eacute;cuter le d&eacute;ploiement avec la version sp&eacute;cifi&eacute;e</p></li><li class="list__item" id="kch3ww_163"><p id="kch3ww_169">Produire un r&eacute;sum&eacute; dans <code class="code" id="kch3ww_170">GITHUB_STEP_SUMMARY</code></p></li></ul></section><section class="chapter"><h3 id="5-2-tester-avec-curl" data-toc="5-2-tester-avec-curl">5.2 Tester avec curl</h3><p id="kch3ww_171">&Eacute;crivez la commande <code class="code" id="kch3ww_172">curl</code> pour d&eacute;clencher un d&eacute;ploiement d'urgence de la version <code class="code" id="kch3ww_173">v1.5.2</code> et ex&eacute;cutez-la. V&eacute;rifiez que le workflow se d&eacute;clenche et affiche les bonnes informations.</p></section></section><section class="chapter"><div class="collapse"><div class="collapse__title"><h2 id="correction-du-tp" data-toc="correction-du-tp">Correction du TP</h2></div><div class="collapse__content"><section class="chapter"><h3 id="tape-1-analyse" data-toc="tape-1-analyse">&Eacute;tape 1 : Analyse</h3><ol class="list _decimal" id="kch3ww_180" type="1"><li class="list__item" id="kch3ww_181"><p id="kch3ww_186">Steps dupliqu&eacute;s entre <code class="code" id="kch3ww_187">lint</code> et <code class="code" id="kch3ww_188">test</code>: checkout, setup-node, cache, installation des d&eacute;pendances (4 steps).</p></li><li class="list__item" id="kch3ww_182"><p id="kch3ww_189">Jobs uniquement sur <code class="code" id="kch3ww_190">main</code>: <code class="code" id="kch3ww_191">build</code>, <code class="code" id="kch3ww_192">security</code>, <code class="code" id="kch3ww_193">deploy</code> (gr&acirc;ce aux conditions <code class="code" id="kch3ww_194">if</code>).</p></li><li class="list__item" id="kch3ww_183"><p id="kch3ww_195">Jobs sur les pull requests : <code class="code" id="kch3ww_196">lint</code> et <code class="code" id="kch3ww_197">test</code>.</p></li><li class="list__item" id="kch3ww_184"><p id="kch3ww_198">Job n&eacute;cessitant un runner auto-h&eacute;berg&eacute; : <code class="code" id="kch3ww_199">deploy</code> (<code class="code" id="kch3ww_200">runs-on: [self-hosted, linux, deploy]</code>).</p></li><li class="list__item" id="kch3ww_185"><p id="kch3ww_201">Circulation des donn&eacute;es : le job <code class="code" id="kch3ww_202">build</code> expose <code class="code" id="kch3ww_203">image_tag</code> et <code class="code" id="kch3ww_204">image_digest</code> via outputs. Le job <code class="code" id="kch3ww_205">security</code> consomme <code class="code" id="kch3ww_206">image_digest</code> via <code class="code" id="kch3ww_207">needs.build.outputs</code>. Le job <code class="code" id="kch3ww_208">deploy</code> consomme <code class="code" id="kch3ww_209">image_tag</code> via <code class="code" id="kch3ww_210">needs.build.outputs</code>. Le job <code class="code" id="kch3ww_211">test</code> uploade un artefact <code class="code" id="kch3ww_212">coverage</code>.</p></li></ol></section><section class="chapter"><h3 id="tape-2-action-composite" data-toc="tape-2-action-composite">&Eacute;tape 2 : Action composite</h3><div class="code-block" data-lang="yaml">
+# .github/actions/setup-projet/action.yml
+name: 'Setup du projet FreshMarket'
+description: &gt;-
+  Installe Node.js, gère le cache et installe les
+  dépendances
+
+inputs:
+  node_version:
+    description: 'Version de Node.js'
+    required: false
+    default: '20'
+
+outputs:
+  cache_hit:
+    description: 'Si le cache a été utilisé'
+    value: ${{ steps.cache.outputs.cache-hit }}
+
+runs:
+  using: 'composite'
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version: ${{ inputs.node_version }}
+
+    - id: cache
+      uses: actions/cache@v5
+      with:
+        path: node_modules
+        key: &gt;-
+          deps-${{ runner.os }}-
+          ${{ hashFiles('package-lock.json') }}
+
+    - name: Installer les dépendances
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: npm ci
+</div></section><section class="chapter"><h3 id="tape-3-workflow-ci" data-toc="tape-3-workflow-ci">&Eacute;tape 3 : Workflow CI</h3><div class="code-block" data-lang="yaml">
+# .github/workflows/ci.yml
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+    paths-ignore: ['docs/**', '*.md']
+  pull_request:
+    branches: [main]
+    paths-ignore: ['docs/**', '*.md']
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: ./.github/actions/setup-projet
+
+      - name: ESLint
+        run: npx eslint . --max-warnings 0
+
+      - name: Prettier
+        run: npx prettier --check .
+
+  test:
+    name: Tests
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: freshmarket_test
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: testpass
+        ports:
+          - 5432:5432
+        options: &gt;-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: ./.github/actions/setup-projet
+
+      - name: Lancer les tests
+        run: npm test
+        env:
+          DATABASE_URL: &gt;-
+            postgresql://test:testpass@localhost:5432/freshmarket_test
+
+      - name: Rapport de couverture
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 7
+</div></section><section class="chapter"><h3 id="tape-4-workflow-cd" data-toc="tape-4-workflow-cd">&Eacute;tape 4 : Workflow CD</h3><div class="code-block" data-lang="yaml">
+# .github/workflows/cd.yml
+name: CD
+
+on:
+  workflow_run:
+    workflows: [&quot;CI&quot;]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build et Push Docker
+    if: &gt;-
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image_tag: ${{ steps.meta.outputs.tags }}
+      image_digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Métadonnées
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: &gt;-
+            ghcr.io/${{ github.repository }}
+          tags: |
+            type=sha,prefix=
+            type=ref,event=branch
+
+      - name: Build et push
+        id: push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  security:
+    name: Scan Trivy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      security-events: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Scan de sécurité
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: &gt;-
+            ghcr.io/${{ github.repository }}@${{ needs.build.outputs.image_digest }}
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+          severity: 'CRITICAL,HIGH'
+          exit-code: '1'
+
+      - name: Upload SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: 'trivy-results.sarif'
+
+  deploy:
+    name: Déploiement
+    needs: security
+    runs-on: [self-hosted, linux, deploy]
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://freshmarket.example.com
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Déployer
+        run: |
+          IMAGE_TAG=&quot;${{ needs.build.outputs.image_tag }}&quot;
+          export IMAGE_TAG
+          docker compose pull
+          docker compose up -d --remove-orphans
+          docker image prune -f
+
+      - name: Vérifier la santé
+        run: |
+          sleep 10
+          curl --fail --retry 5 --retry-delay 5 \
+            http://localhost:3000/health
+
+      - name: Résumé
+        if: success()
+        run: |
+          {
+            echo &quot;## Déploiement réussi&quot;
+            echo &quot;&quot;
+            echo &quot;- **Image** : $IMAGE_TAG&quot;
+            echo &quot;- **Commit** : $SHA&quot;
+            echo &quot;- **CI Run** : $RUN_ID&quot;
+          } &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+        env:
+          IMAGE_TAG: &gt;-
+            ${{ needs.build.outputs.image_tag }}
+          SHA: &gt;-
+            ${{ github.event.workflow_run.head_sha }}
+          RUN_ID: &gt;-
+            ${{ github.event.workflow_run.id }}
+</div></section><section class="chapter"><h3 id="tape-5-d-ploiement-d-urgence" data-toc="tape-5-d-ploiement-d-urgence">&Eacute;tape 5 : D&eacute;ploiement d'urgence</h3><div class="code-block" data-lang="yaml">
+# .github/workflows/emergency-deploy.yml
+name: Déploiement d'urgence
+
+on:
+  repository_dispatch:
+    types: [emergency-deploy]
+
+jobs:
+  deploy:
+    name: Déploiement d'urgence
+    runs-on: [self-hosted, linux, deploy]
+    timeout-minutes: 10
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Déployer la version demandée
+        run: |
+          VERSION=&quot;${{ github.event.client_payload.version }}&quot;
+          export IMAGE_TAG=&quot;$VERSION&quot;
+          echo &quot;Déploiement d'urgence : $VERSION&quot;
+          docker compose pull
+          docker compose up -d --remove-orphans
+          docker image prune -f
+
+      - name: Vérifier la santé
+        run: |
+          sleep 10
+          curl --fail --retry 5 --retry-delay 5 \
+            http://localhost:3000/health
+
+      - name: Résumé
+        run: |
+          {
+            echo &quot;## Déploiement d'urgence&quot;
+            echo &quot;&quot;
+            echo &quot;- **Version** : $VERSION&quot;
+            echo &quot;- **Déclenché par** : $SENDER&quot;
+            echo &quot;- **Raison** : $REASON&quot;
+          } &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
+        env:
+          VERSION: &gt;-
+            ${{ github.event.client_payload.version }}
+          SENDER: &gt;-
+            ${{ github.event.sender.login }}
+          REASON: &gt;-
+            ${{ github.event.client_payload.reason }}
+</div><p id="kch3ww_217">Commande curl de test :</p><div class="code-block" data-lang="bash">
+curl -X POST \
+  -H &quot;Authorization: token $GITHUB_PAT&quot; \
+  -H &quot;Accept: application/vnd.github+json&quot; \
+  https://api.github.com/repos/OWNER/REPO/dispatches \
+  -d '{
+    &quot;event_type&quot;: &quot;emergency-deploy&quot;,
+    &quot;client_payload&quot;: {
+      &quot;version&quot;: &quot;v1.5.2&quot;,
+      &quot;reason&quot;: &quot;Correctif critique sécurité&quot;
+    }
+  }'
+</div></section><section class="chapter"><h3 id="sch-ma-final-de-l-architecture" data-toc="sch-ma-final-de-l-architecture">Sch&eacute;ma final de l'architecture</h3><svg aria-roledescription="flowchart-v2" role="graphics-document document" viewBox="0 0 482.37890625 1038"  class="flowchart" xmlns="http://www.w3.org/2000/svg" width="482.37890625" id="mermaid"><g><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="4.5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="11" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="-1" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="12" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="-1" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"><g data-look="classic" id="EMERG" class="cluster"><rect height="128" width="379.6484375" y="902" x="94.73046875" style=""></rect><g transform="translate(184.5546875, 902)" class="cluster-label"><foreignObject height="48" width="200"><div style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Urgence (emergency-deploy.yml)</p></span></div></foreignObject></g></g><g data-look="classic" id="CD" class="cluster"><rect height="336" width="262.3125" y="468" x="46.68359375" style=""></rect><g transform="translate(135.42578125, 468)" class="cluster-label"><foreignObject height="24" width="84.828125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>CD (cd.yml)</p></span></div></foreignObject></g></g></g><g class="edgePaths"><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_B_S_5" d="M177.84,547L177.84,551.167C177.84,555.333,177.84,563.667,177.84,569.917C177.84,576.167,177.84,580.333,177.84,583.833C177.84,587.333,177.84,590.167,177.84,591.583L177.84,593"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_S_D_6" d="M177.84,651L177.84,655.167C177.84,659.333,177.84,667.667,177.84,673.917C177.84,680.167,177.84,684.333,177.84,687.833C177.84,691.333,177.84,694.167,177.84,695.583L177.84,697"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-dotted edge-thickness-normal edge-pattern-solid flowchart-link" id="L_D_ED_7" d="M177.84,779L177.84,783.167C177.84,787.333,177.84,795.667,177.84,808C177.84,820.333,177.84,836.667,177.84,853C177.84,869.333,177.84,885.667,181.476,895.917C185.113,906.167,192.386,910.333,199.081,914.169C205.775,918.004,211.891,921.508,214.95,923.26L218.008,925.012"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_PR_CI_0" d="M82.406,62L82.406,66.167C82.406,70.333,82.406,78.667,83.697,84.917C84.988,91.167,87.57,95.333,89.801,98.933C92.032,102.533,93.912,105.567,94.852,107.083L95.792,108.6"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_PUSH_CI_1" d="M273.273,62L273.273,66.167C273.273,70.333,273.273,78.667,271.982,84.917C270.691,91.167,268.109,95.333,265.878,98.933C263.647,102.533,261.768,105.567,260.828,107.083L259.888,108.6"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_CURL_EMERG_2" d="M401.27,767L401.27,773.167C401.27,779.333,401.27,791.667,401.27,806C401.27,820.333,401.27,836.667,401.27,848.917C401.27,861.167,401.27,869.333,401.27,876.833C401.27,884.333,401.27,891.167,401.27,894.583L401.27,898"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_CI_CD_4" d="M177.84,370L177.84,378.167C177.84,386.333,177.84,402.667,177.84,414.917C177.84,427.167,177.84,435.333,177.84,442.833C177.84,450.333,177.84,457.167,177.84,460.583L177.84,464"></path></g><g class="edgeLabels"><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g transform="translate(177.83984375, 853)" class="edgeLabel"><g transform="translate(-49.1640625, -24)" class="label"><foreignObject height="48" width="98.328125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>même groupe<br>concurrency</p></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g transform="translate(177.83984375, 419)" class="edgeLabel"><g transform="translate(-49.1484375, -24)" class="label"><foreignObject height="48" width="98.296875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>workflow_run<br>(si succès)</p></span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(87.11328125, 104)" class="root"><g class="clusters"><g data-look="classic" id="CI" class="cluster"><rect height="258" width="165.453125" y="8" x="8" style=""></rect><g transform="translate(53.171875, 8)" class="cluster-label"><foreignObject height="24" width="75.109375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>CI (ci.yml)</p></span></div></foreignObject></g></g></g><g class="edgePaths"><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_L_T_3" d="M90.727,99.5L90.727,105.75C90.727,112,90.727,124.5,90.727,133.875C90.727,143.25,90.727,149.5,90.727,155.083C90.727,160.667,90.727,165.583,90.727,168.042L90.727,170.5"></path></g><g class="edgeLabels"><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(90.7265625, 72.5)" id="flowchart-L-24839" class="node default"><rect height="54" width="87.859375" y="-27" x="-43.9296875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-13.9296875, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="27.859375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Lint</p></span></div></foreignObject></g></g><g transform="translate(90.7265625, 201.5)" id="flowchart-T-24840" class="node default"><rect height="54" width="95.453125" y="-27" x="-47.7265625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-17.7265625, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="35.453125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Tests</p></span></div></foreignObject></g></g></g></g><g transform="translate(82.40625, 35)" id="flowchart-PR-24833" class="node default"><rect height="54" width="148.8125" y="-27" x="-74.40625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-44.40625, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="88.8125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Pull Request</p></span></div></foreignObject></g></g><g transform="translate(273.2734375, 35)" id="flowchart-PUSH-24835" class="node default"><rect height="54" width="132.921875" y="-27" x="-66.4609375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-36.4609375, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="72.921875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Push main</p></span></div></foreignObject></g></g><g transform="translate(401.26953125, 740)" id="flowchart-CURL-24837" class="node default"><rect height="54" width="114.546875" y="-27" x="-57.2734375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-27.2734375, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="54.546875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>curl API</p></span></div></foreignObject></g></g><g transform="translate(177.83984375, 520)" id="flowchart-B-24843" class="node default"><rect height="54" width="192.3125" y="-27" x="-96.15625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-66.15625, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="132.3125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Build + Push GHCR</p></span></div></foreignObject></g></g><g transform="translate(177.83984375, 624)" id="flowchart-S-24844" class="node default"><rect height="54" width="131.578125" y="-27" x="-65.7890625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-35.7890625, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="71.578125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Scan Trivy</p></span></div></foreignObject></g></g><g transform="translate(177.83984375, 740)" id="flowchart-D-24846" class="node default"><rect height="78" width="151.5625" y="-39" x="-75.78125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-45.78125, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="91.5625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Deploy<br>(self-hosted)</p></span></div></foreignObject></g></g><g transform="translate(289.5546875, 966)" id="flowchart-ED-24847" class="node default"><rect height="78" width="182.4375" y="-39" x="-91.21875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-61.21875, -24)" style="" class="label"><rect></rect><foreignObject height="48" width="122.4375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Deploy d'urgence<br>(self-hosted)</p></span></div></foreignObject></g></g></g></g></g></svg><p id="kch3ww_220">Les am&eacute;liorations par rapport au workflow monolithique :</p><ol class="list _decimal" id="kch3ww_221" type="1"><li class="list__item" id="kch3ww_222"><p id="kch3ww_227"><span class="control" id="kch3ww_228">S&eacute;paration CI/CD</span>: le CI s'ex&eacute;cute sur toutes les PR et les push, le CD uniquement sur <code class="code" id="kch3ww_229">main</code> apr&egrave;s succ&egrave;s du CI.</p></li><li class="list__item" id="kch3ww_223"><p id="kch3ww_230"><span class="control" id="kch3ww_231">Action composite</span>: &eacute;limine la duplication du setup entre les jobs lint et test.</p></li><li class="list__item" id="kch3ww_224"><p id="kch3ww_232"><span class="control" id="kch3ww_233">Workflows ind&eacute;pendants</span>: le CI et le CD peuvent &ecirc;tre modifi&eacute;s s&eacute;par&eacute;ment. Une modification du CI ne risque pas de casser le d&eacute;ploiement.</p></li><li class="list__item" id="kch3ww_225"><p id="kch3ww_234"><span class="control" id="kch3ww_235">D&eacute;ploiement d'urgence</span>: un nouveau point d'entr&eacute;e pour les situations critiques, avec le m&ecirc;me groupe de concurrency pour &eacute;viter les conflits.</p></li><li class="list__item" id="kch3ww_226"><p id="kch3ww_236"><span class="control" id="kch3ww_237"><code class="code" id="kch3ww_238">timeout-minutes</code></span> sur chaque job : &eacute;vite les runners bloqu&eacute;s ind&eacute;finiment.</p></li></ol></section></div></div></section><div class="last-modified">18 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-04-04.html" class="navigation-links__prev">Partager des donn&eacute;es entre jobs et entre workflows</a><a href="module-04-99-conclusion.html" class="navigation-links__next">Conclusion</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

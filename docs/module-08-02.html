@@ -1,0 +1,310 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-03-22T17:12:24.262445"><title>Performance et optimisation des co&ucirc;ts | CI/CD avec Github Actions</title><script type="application/json" id="virtual-toc-data">[{"id":"introduction","level":0,"title":"Introduction","anchor":"#introduction"},{"id":"exercice-final","level":0,"title":"Exercice final","anchor":"#exercice-final"},{"id":"conclusion-de-la-partie","level":0,"title":"Conclusion de la partie","anchor":"#conclusion-de-la-partie"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Performance et optimisation des co&ucirc;ts | CI/CD avec Github Actions"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="CI/CD avec Github Actions Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-08-02.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Performance et optimisation des co&ucirc;ts | CI/CD avec Github Actions"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-08-02.html#webpage",
+    "url": "writerside-documentation/module-08-02.html",
+    "name": "Performance et optimisation des co&ucirc;ts | CI/CD avec Github Actions",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "CI/CD avec Github Actions Help"
+}</script><!-- End Schema.org --></head><body data-id="module-08-02" data-main-title="Performance et optimisation des coûts" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-08-00.md|Bonnes pratiques avancées et retours d'expérience"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>CI/CD avec Github Actions  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-08-02" id="module-08-02.md">Performance et optimisation des coûts</h1><section class="chapter"><h2 id="introduction" data-toc="introduction">Introduction</h2><p id="zq5o2_6">Avez-vous d&eacute;j&agrave; attendu 20 minutes qu'un pipeline termine alors que vous venez de corriger une simple faute de frappe dans un commentaire ? Ou d&eacute;couvert en fin de mois que votre organisation a consomm&eacute; 15 000 minutes GitHub Actions, dont la moiti&eacute; pour des ex&eacute;cutions inutiles ?</p><p id="zq5o2_7">C'est un peu comme laisser tourner toutes les machines d'une usine pour produire un seul boulon. Le r&eacute;sultat est correct, mais le gaspillage est consid&eacute;rable. Un pipeline performant, c'est un pipeline qui ne fait que le travail strictement n&eacute;cessaire, au bon moment, et le plus vite possible.</p><p id="zq5o2_8">Dans cette partie, vous allez apprendre &agrave; r&eacute;duire le temps d'ex&eacute;cution de vos workflows et &agrave; ma&icirc;triser leur consommation de minutes factur&eacute;es, sans sacrifier la fiabilit&eacute;.</p><section class="chapter"><h3 id="le-cache-des-d-pendances" data-toc="le-cache-des-d-pendances">Le cache des d&eacute;pendances</h3><p id="zq5o2_14">Combien de temps votre pipeline passe-t-il &agrave; t&eacute;l&eacute;charger et installer les m&ecirc;mes d&eacute;pendances, ex&eacute;cution apr&egrave;s ex&eacute;cution ? Sur un projet Node.js typique, l'&eacute;tape <code class="code" id="zq5o2_23">npm ci</code> peut prendre entre 30 secondes et 2 minutes. Multipliez cela par 10 pull requests par jour, 5 jours par semaine, et vous obtenez entre 25 et 100 minutes perdues chaque semaine &agrave; refaire exactement la m&ecirc;me chose.</p><p id="zq5o2_15">Le cache GitHub Actions r&eacute;sout ce probl&egrave;me. L'action <code class="code" id="zq5o2_24">actions/cache</code> stocke un r&eacute;pertoire entre les ex&eacute;cutions et le restaure quand la cl&eacute; de cache correspond. Quand vos d&eacute;pendances ne changent pas (ce qui est le cas la plupart du temps), l'installation est quasi instantan&eacute;e.</p><p id="zq5o2_16">Le m&eacute;canisme repose sur une cl&eacute; de cache calcul&eacute;e dynamiquement. La strat&eacute;gie la plus courante utilise la fonction <code class="code" id="zq5o2_25">hashFiles()</code> sur le fichier de verrouillage des d&eacute;pendances. Si le <code class="code" id="zq5o2_26">package-lock.json</code> n'a pas chang&eacute;, le hash reste le m&ecirc;me, et le cache est restaur&eacute;.</p><div class="code-block" data-lang="yaml">
+steps:
+  - name: Restaurer le cache des dépendances
+    uses: actions/cache@v5
+    id: cache-deps
+    with:
+      path: node_modules
+      key: &gt;-
+        deps-${{ runner.os }}-${{
+          hashFiles('package-lock.json')
+        }}
+      restore-keys: |
+        deps-${{ runner.os }}-
+
+  - name: Installer les dépendances
+    if: steps.cache-deps.outputs.cache-hit != 'true'
+    run: npm ci
+</div><svg aria-roledescription="flowchart-v2" role="graphics-document document" viewBox="0 0 553.375 642.4375" height="642.4375" class="flowchart" xmlns="http://www.w3.org/2000/svg" width="553.375" id="mermaid"><g><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="4.5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="11" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="-1" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="12" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="-1" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_A_B_0" d="M273.188,62L273.188,66.167C273.188,70.333,273.188,78.667,273.229,84.958C273.271,91.25,273.354,95.5,273.424,99.083C273.495,102.667,273.552,105.584,273.58,107.042L273.609,108.501"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_B_C_1" d="M224.281,249.531L207.958,263.849C191.635,278.167,158.99,306.802,142.667,331.786C126.344,356.771,126.344,378.104,126.344,397.438C126.344,416.771,126.344,434.104,126.344,444.854C126.344,455.604,126.344,459.771,126.344,463.271C126.344,466.771,126.344,469.604,126.344,471.021L126.344,472.438"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_B_D_2" d="M323.094,249.531L339.25,263.849C355.406,278.167,387.719,306.802,403.875,324.203C420.031,341.604,420.031,347.771,420.031,353.271C420.031,358.771,420.031,363.604,420.031,366.021L420.031,368.438"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_D_E_3" d="M420.031,426.438L420.031,430.604C420.031,434.771,420.031,443.104,420.031,449.354C420.031,455.604,420.031,459.771,420.031,463.271C420.031,466.771,420.031,469.604,420.031,471.021L420.031,472.438"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_C_F_4" d="M126.344,530.438L126.344,534.604C126.344,538.771,126.344,547.104,132.227,553.354C138.11,559.604,149.876,563.771,161.014,567.715C172.152,571.659,182.662,575.381,187.916,577.241L193.171,579.102"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_E_F_5" d="M420.031,530.438L420.031,534.604C420.031,538.771,420.031,547.104,414.148,553.354C408.265,559.604,396.499,563.771,385.361,567.715C374.223,571.659,363.713,575.381,358.459,577.241L353.204,579.102"></path></g><g class="edgeLabels"><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g transform="translate(126.34375, 399.4375)" class="edgeLabel"><g transform="translate(-12.0859375, -12)" class="label"><foreignObject height="24" width="24.171875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>Oui</p></span></div></foreignObject></g></g><g transform="translate(420.03125, 335.4375)" class="edgeLabel"><g transform="translate(-13.8125, -12)" class="label"><foreignObject height="24" width="27.625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"><p>Non</p></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(273.1875, 35)" id="flowchart-A-24046" class="node default"><rect height="54" width="153.5" y="-27" x="-76.75" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-46.75, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="93.5"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Début du job</p></span></div></foreignObject></g></g><g transform="translate(273.1875, 205.21875)" id="flowchart-B-24047" class="node default"><polygon transform="translate(-93.21875,93.21875)" class="label-container" points="93.21875,0 186.4375,-93.21875 93.21875,-186.4375 0,-93.21875"></polygon><g transform="translate(-66.21875, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="132.4375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Cache disponible ?</p></span></div></foreignObject></g></g><g transform="translate(126.34375, 503.4375)" id="flowchart-C-24049" class="node default"><rect height="54" width="236.6875" y="-27" x="-118.34375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-88.34375, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="176.6875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Restaurer node_modules</p></span></div></foreignObject></g></g><g transform="translate(420.03125, 399.4375)" id="flowchart-D-24051" class="node default"><rect height="54" width="108.390625" y="-27" x="-54.1953125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-24.1953125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="48.390625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>npm ci</p></span></div></foreignObject></g></g><g transform="translate(420.03125, 503.4375)" id="flowchart-E-24053" class="node default"><rect height="54" width="250.6875" y="-27" x="-125.34375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-95.34375, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="190.6875"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Sauvegarder dans le cache</p></span></div></foreignObject></g></g><g transform="translate(273.1875, 607.4375)" id="flowchart-F-24055" class="node default"><rect height="54" width="181.65625" y="-27" x="-90.828125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-60.828125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="121.65625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Suite du pipeline</p></span></div></foreignObject></g></g></g></g></g></svg><p id="zq5o2_19">Le champ <code class="code" id="zq5o2_27">restore-keys</code> est une subtilit&eacute; importante. Si la cl&eacute; exacte n'est pas trouv&eacute;e, GitHub cherche un cache dont la cl&eacute; commence par le pr&eacute;fixe indiqu&eacute;. Le cache sera partiellement p&eacute;rim&eacute;, mais <code class="code" id="zq5o2_28">npm ci</code> n'aura qu'&agrave; mettre &agrave; jour les paquets modifi&eacute;s au lieu de tout ret&eacute;l&eacute;charger.</p><p id="zq5o2_20">Quelques r&egrave;gles &agrave; retenir pour un cache efficace : utilisez toujours le fichier de verrouillage (<code class="code" id="zq5o2_29">package-lock.json</code>, <code class="code" id="zq5o2_30">yarn.lock</code>, <code class="code" id="zq5o2_31">pnpm-lock.yaml</code>) dans le <code class="code" id="zq5o2_32">hashFiles()</code>, jamais le <code class="code" id="zq5o2_33">package.json</code> seul. Incluez <code class="code" id="zq5o2_34">runner.os</code> dans la cl&eacute;, car les binaires natifs diff&egrave;rent entre Linux et macOS. Enfin, le cache GitHub Actions a une limite de 10 Go par d&eacute;p&ocirc;t : les entr&eacute;es les moins utilis&eacute;es sont &eacute;vinc&eacute;es automatiquement.</p><section class="chapter"><h4 id="exemple-pratique-cache" data-toc="exemple-pratique-cache">Exemple pratique</h4><p id="zq5o2_35">Voici un comparatif de temps d'ex&eacute;cution sur un projet r&eacute;el avec 1 200 d&eacute;pendances npm :</p><div class="table-wrapper"><table class="wide" id="zq5o2_36"><thead><tr class="ijRowHead" id="zq5o2_40"><th id="zq5o2_44"><p>Sc&eacute;nario</p></th><th id="zq5o2_45"><p>Dur&eacute;e</p></th></tr></thead><tbody><tr id="zq5o2_41"><td id="zq5o2_46"><p>Sans cache (<code class="code" id="zq5o2_48">npm ci</code> complet)</p></td><td id="zq5o2_47"><p>1m42s</p></td></tr><tr id="zq5o2_42"><td id="zq5o2_49"><p>Avec cache (hit exact)</p></td><td id="zq5o2_50"><p>8s</p></td></tr><tr id="zq5o2_43"><td id="zq5o2_51"><p>Avec cache (hit partiel via restore-keys)</p></td><td id="zq5o2_52"><p>22s</p></td></tr></tbody></table></div><p id="zq5o2_37">Le gain est spectaculaire : le cache exact divise le temps par 12. M&ecirc;me un hit partiel divise le temps par 4.</p><p id="zq5o2_38">Pour un projet Python avec pip :</p><div class="code-block" data-lang="yaml">
+steps:
+  - name: Restaurer le cache pip
+    uses: actions/cache@v5
+    with:
+      path: ~/.cache/pip
+      key: &gt;-
+        pip-${{ runner.os }}-${{
+          hashFiles('requirements.txt')
+        }}
+      restore-keys: |
+        pip-${{ runner.os }}-
+
+  - name: Installer les dépendances
+    run: pip install -r requirements.txt
+</div></section><section class="chapter"><h4 id="exercice-1" data-toc="exercice-1">Exercice 1</h4><p id="zq5o2_53">Votre projet utilise un monorepo avec un backend Python (d&eacute;pendances dans <code class="code" id="zq5o2_55">backend/requirements.txt</code>) et un frontend React (d&eacute;pendances dans <code class="code" id="zq5o2_56">frontend/package-lock.json</code>). &Eacute;crivez les steps de cache pour les deux parties, en veillant &agrave; ce que chaque cache soit ind&eacute;pendant et que les cl&eacute;s soient correctement construites.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-1" data-toc="correction-exercice-1">Correction exercice 1</h5></div><div class="collapse__content"><p id="zq5o2_57">Voici les steps de cache pour le monorepo :</p><div class="code-block" data-lang="yaml">
+steps:
+  # Cache du backend Python
+  - name: Restaurer le cache pip du backend
+    uses: actions/cache@v5
+    id: cache-backend
+    with:
+      path: ~/.cache/pip
+      key: &gt;-
+        pip-${{ runner.os }}-${{
+          hashFiles(
+            'backend/requirements.txt'
+          )
+        }}
+      restore-keys: |
+        pip-${{ runner.os }}-
+
+  - name: Installer les dépendances backend
+    if: &gt;-
+      steps.cache-backend.outputs.cache-hit
+      != 'true'
+    working-directory: backend
+    run: pip install -r requirements.txt
+
+  # Cache du frontend React
+  - name: Restaurer le cache npm du frontend
+    uses: actions/cache@v5
+    id: cache-frontend
+    with:
+      path: frontend/node_modules
+      key: &gt;-
+        npm-${{ runner.os }}-${{
+          hashFiles(
+            'frontend/package-lock.json'
+          )
+        }}
+      restore-keys: |
+        npm-${{ runner.os }}-
+
+  - name: Installer les dépendances frontend
+    if: &gt;-
+      steps.cache-frontend.outputs.cache-hit
+      != 'true'
+    working-directory: frontend
+    run: npm ci
+</div><p id="zq5o2_59">Points importants : chaque cache a un pr&eacute;fixe diff&eacute;rent (<code class="code" id="zq5o2_60">pip-</code> vs <code class="code" id="zq5o2_61">npm-</code>) pour &eacute;viter les collisions. Les chemins de <code class="code" id="zq5o2_62">hashFiles()</code> pointent vers le bon fichier de verrouillage dans le bon sous-r&eacute;pertoire. Le <code class="code" id="zq5o2_63">working-directory</code> garantit que les commandes s'ex&eacute;cutent au bon endroit.</p></div></div></section></section></section><section class="chapter"><h3 id="le-cache-de-build-docker" data-toc="le-cache-de-build-docker">Le cache de build Docker</h3><p id="zq5o2_64">Saviez-vous que GitHub Actions propose un syst&egrave;me de cache sp&eacute;cifique pour les builds Docker ? Le build d'une image Docker est souvent l'&eacute;tape la plus longue d'un pipeline, car il implique le t&eacute;l&eacute;chargement d'images de base, l'installation de d&eacute;pendances syst&egrave;me, et la compilation de l'application.</p><p id="zq5o2_65">L'action <code class="code" id="zq5o2_70">docker/build-push-action</code> supporte le cache GitHub Actions nativement via les options <code class="code" id="zq5o2_71">cache-from</code> et <code class="code" id="zq5o2_72">cache-to</code>. Gr&acirc;ce au cache, seules les couches Docker qui ont chang&eacute; sont reconstruites.</p><div class="code-block" data-lang="yaml">
+steps:
+  - name: Build et push de l'image
+    uses: docker/build-push-action@v7
+    with:
+      context: .
+      push: true
+      tags: ghcr.io/${{ github.repository }}:latest
+      cache-from: type=gha
+      cache-to: type=gha,mode=max
+</div><p id="zq5o2_67">L'option <code class="code" id="zq5o2_73">mode=max</code> est importante : elle met en cache toutes les couches interm&eacute;diaires, pas seulement les couches finales. Cela maximise les chances de hit sur les couches inchang&eacute;es.</p><p id="zq5o2_68">Pour tirer le meilleur parti du cache Docker, structurez votre Dockerfile de fa&ccedil;on &agrave; placer les couches les plus stables en premier. Les d&eacute;pendances syst&egrave;me changent rarement, les d&eacute;pendances applicatives changent parfois, et le code source change souvent. En respectant cet ordre, le cache reste valide plus longtemps.</p><div class="code-block" data-lang="none">
+# Couche 1 : image de base (change rarement)
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Couche 2 : dépendances (change parfois)
+COPY package.json package-lock.json ./
+RUN npm ci --production
+
+# Couche 3 : code source (change souvent)
+COPY . .
+
+RUN npm run build
+</div></section><section class="chapter"><h3 id="filtrer-les-d-clencheurs-pour-viter-les-ex-cutions-inutiles" data-toc="filtrer-les-d-clencheurs-pour-viter-les-ex-cutions-inutiles">Filtrer les d&eacute;clencheurs pour &eacute;viter les ex&eacute;cutions inutiles</h3><p id="zq5o2_74">Avez-vous vraiment besoin de relancer tout le pipeline quand vous corrigez une faute d'orthographe dans le README ? La r&eacute;ponse est &eacute;videmment non, mais c'est pourtant ce qui se passe par d&eacute;faut si vous d&eacute;clenchez sur <code class="code" id="zq5o2_80">push</code> sans filtre.</p><p id="zq5o2_75">Les options <code class="code" id="zq5o2_81">paths</code>, <code class="code" id="zq5o2_82">paths-ignore</code>, <code class="code" id="zq5o2_83">branches</code> et <code class="code" id="zq5o2_84">branches-ignore</code> sont vos meilleurs alli&eacute;s pour ma&icirc;triser les co&ucirc;ts. Un filtrage bien pens&eacute; peut r&eacute;duire le nombre d'ex&eacute;cutions de 30 &agrave; 50 % sur un projet actif.</p><div class="code-block" data-lang="yaml">
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.editorconfig'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'Dockerfile'
+      - 'docker-compose.yml'
+      - '.github/workflows/**'
+</div><p id="zq5o2_77">Notez la nuance entre les deux approches. Sur <code class="code" id="zq5o2_85">push</code> vers <code class="code" id="zq5o2_86">main</code>, on utilise <code class="code" id="zq5o2_87">paths-ignore</code> pour exclure quelques fichiers non critiques. Sur <code class="code" id="zq5o2_88">pull_request</code>, on utilise <code class="code" id="zq5o2_89">paths</code> pour lister explicitement les fichiers qui justifient une ex&eacute;cution. L'approche <code class="code" id="zq5o2_90">paths</code> est plus stricte et convient aux PRs o&ugrave; l'on veut &eacute;conomiser le maximum de minutes.</p><p id="zq5o2_78">N'oubliez pas d'inclure <code class="code" id="zq5o2_91">.github/workflows/**</code> dans vos filtres <code class="code" id="zq5o2_92">paths</code>: quand un d&eacute;veloppeur modifie le pipeline lui-m&ecirc;me, il faut bien s&ucirc;r que le pipeline se d&eacute;clenche pour valider la modification.</p><section class="chapter"><h4 id="exercice-2" data-toc="exercice-2">Exercice 2</h4><p id="zq5o2_93">Votre projet a la structure suivante. Proposez les filtres <code class="code" id="zq5o2_96">paths</code> et <code class="code" id="zq5o2_97">paths-ignore</code> optimaux pour le workflow CI et le workflow CD.</p><div class="code-block" data-lang="none">
+projet/
+  src/
+    backend/
+    frontend/
+  tests/
+  docs/
+  scripts/
+  docker-compose.yml
+  Dockerfile
+  package.json
+  package-lock.json
+  README.md
+  CHANGELOG.md
+  LICENSE
+  .github/workflows/
+</div><section class="chapter"><div class="collapse"><div class="collapse__title"><h5 id="correction-exercice-2" data-toc="correction-exercice-2">Correction exercice 2</h5></div><div class="collapse__content"><p id="zq5o2_98"><span class="control" id="zq5o2_104">Workflow CI</span> (d&eacute;clench&eacute; sur PR) -- approche <code class="code" id="zq5o2_105">paths</code> explicite :</p><div class="code-block" data-lang="yaml">
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/ci.yml'
+</div><p id="zq5o2_100">On inclut uniquement les fichiers qui impactent le r&eacute;sultat du lint et des tests. Le <code class="code" id="zq5o2_106">Dockerfile</code> et le <code class="code" id="zq5o2_107">docker-compose.yml</code> ne sont pas inclus car la CI ne fait pas de build Docker.</p><p id="zq5o2_101"><span class="control" id="zq5o2_108">Workflow CD</span> (d&eacute;clench&eacute; sur push main) -- approche <code class="code" id="zq5o2_109">paths-ignore</code>:</p><div class="code-block" data-lang="yaml">
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+      - 'LICENSE'
+      - 'scripts/**'
+</div><p id="zq5o2_103">Le CD doit se d&eacute;clencher pour tout changement de code, de d&eacute;pendances ou de configuration Docker. On exclut seulement les fichiers qui n'impactent jamais le build ni le d&eacute;ploiement. Le r&eacute;pertoire <code class="code" id="zq5o2_110">scripts/</code> est exclu en supposant qu'il contient des scripts utilitaires locaux sans impact sur l'application.</p></div></div></section></section></section><section class="chapter"><h3 id="parall-liser-les-jobs-ind-pendants" data-toc="parall-liser-les-jobs-ind-pendants">Parall&eacute;liser les jobs ind&eacute;pendants</h3><p id="zq5o2_111">Par d&eacute;faut, les jobs d'un workflow s'ex&eacute;cutent en parall&egrave;le sauf si vous ajoutez <code class="code" id="zq5o2_116">needs:</code> pour cr&eacute;er des d&eacute;pendances. C'est une propri&eacute;t&eacute; puissante, mais beaucoup de d&eacute;veloppeurs la sous-exploitent en mettant des <code class="code" id="zq5o2_117">needs:</code> partout &quot;par s&eacute;curit&eacute;&quot;.</p><p id="zq5o2_112">La question &agrave; se poser est simple : ce job a-t-il r&eacute;ellement besoin du r&eacute;sultat du job pr&eacute;c&eacute;dent pour fonctionner ? Si le lint et les tests ne partagent aucune donn&eacute;e, ils peuvent tourner en parall&egrave;le. Le temps total du pipeline sera le temps du job le plus long, pas la somme des deux.</p><svg aria-roledescription="flowchart-v2" role="graphics-document document" viewBox="0 0 401.359375 711"  class="flowchart" xmlns="http://www.w3.org/2000/svg" width="401.359375" id="mermaid"><g><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerHeight="8" markerWidth="8" markerUnits="userSpaceOnUse" refY="5" refX="4.5" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="11" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5" refX="-1" viewBox="0 0 10 10" class="marker flowchart-v2" id="mermaid_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="12" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerHeight="11" markerWidth="11" markerUnits="userSpaceOnUse" refY="5.2" refX="-1" viewBox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"></g><g class="edgeLabels"></g><g class="nodes"><g transform="translate(0, 0)" class="root"><g class="clusters"><g data-look="classic" id="Parallèle" class="cluster"><rect height="258" width="385.359375" y="8" x="8" style=""></rect><g transform="translate(169.1640625, 8)" class="cluster-label"><foreignObject height="24" width="63.03125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Parallèle</p></span></div></foreignObject></g></g></g><g class="edgePaths"><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_B1_B3_2" d="M108.949,99.5L108.949,105.75C108.949,112,108.949,124.5,113.348,133.875C117.746,143.25,126.542,149.5,134.796,155.364C143.049,161.228,150.759,166.705,154.613,169.444L158.468,172.183"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_B2_B3_3" d="M290.512,99.5L290.512,105.75C290.512,112,290.512,124.5,286.113,133.875C281.715,143.25,272.918,149.5,264.665,155.364C256.412,161.228,248.702,166.705,244.848,169.444L240.993,172.183"></path></g><g class="edgeLabels"><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(108.94921875, 72.5)" id="flowchart-B1-24148" class="node default"><rect height="54" width="127.765625" y="-27" x="-63.8828125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-33.8828125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="67.765625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Lint 2min</p></span></div></foreignObject></g></g><g transform="translate(199.73046875, 201.5)" id="flowchart-B3-24149" class="node default"><rect height="54" width="136.03125" y="-27" x="-68.015625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-38.015625, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="76.03125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Build 3min</p></span></div></foreignObject></g></g><g transform="translate(290.51171875, 72.5)" id="flowchart-B2-24150" class="node default"><rect height="54" width="135.359375" y="-27" x="-67.6796875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-37.6796875, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="75.359375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Tests 5min</p></span></div></foreignObject></g></g></g></g><g transform="translate(89.6640625, 308)" class="root"><g class="clusters"><g data-look="classic" id="Séquentiel" class="cluster"><rect height="387" width="206.03125" y="8" x="8" style=""></rect><g transform="translate(72.9453125, 8)" class="cluster-label"><foreignObject height="24" width="76.140625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Séquentiel</p></span></div></foreignObject></g></g></g><g class="edgePaths"><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_A1_A2_0" d="M111.016,99.5L111.016,105.75C111.016,112,111.016,124.5,111.016,133.875C111.016,143.25,111.016,149.5,111.016,155.083C111.016,160.667,111.016,165.583,111.016,168.042L111.016,170.5"></path><path marker-end="url(#mermaid_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_A2_A3_1" d="M111.016,228.5L111.016,234.75C111.016,241,111.016,253.5,111.016,262.875C111.016,272.25,111.016,278.5,111.016,284.083C111.016,289.667,111.016,294.583,111.016,297.042L111.016,299.5"></path></g><g class="edgeLabels"><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignObject height="0" width="0"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" class="labelBkg" xmlns="http://www.w3.org/1999/xhtml"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g transform="translate(111.015625, 72.5)" id="flowchart-A1-24144" class="node default"><rect height="54" width="127.765625" y="-27" x="-63.8828125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-33.8828125, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="67.765625"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Lint 2min</p></span></div></foreignObject></g></g><g transform="translate(111.015625, 201.5)" id="flowchart-A2-24145" class="node default"><rect height="54" width="135.359375" y="-27" x="-67.6796875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-37.6796875, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="75.359375"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Tests 5min</p></span></div></foreignObject></g></g><g transform="translate(111.015625, 330.5)" id="flowchart-A3-24147" class="node default"><rect height="54" width="136.03125" y="-27" x="-68.015625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-38.015625, -12)" style="" class="label"><rect></rect><foreignObject height="24" width="76.03125"><div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>Build 3min</p></span></div></foreignObject></g></g></g></g></g></g></g></svg><p id="zq5o2_114">Dans l'exemple s&eacute;quentiel, le pipeline prend 10 minutes. Dans l'exemple parall&egrave;le, il prend 8 minutes (le lint et les tests tournent en m&ecirc;me temps, puis le build attend les deux). Sur un pipeline plus complexe avec des tests end-to-end, des tests de performance et de l'analyse de s&eacute;curit&eacute;, le gain peut atteindre 40 &agrave; 50 %.</p><p id="zq5o2_115">Attention cependant : la parall&eacute;lisation a un co&ucirc;t. Chaque job parall&egrave;le consomme un runner distinct, donc des minutes factur&eacute;es s&eacute;par&eacute;ment. Sur un forfait limit&eacute;, il faut arbitrer entre la vitesse et le co&ucirc;t. La bonne pratique est de parall&eacute;liser les jobs longs et de garder en s&eacute;quentiel les jobs courts dont le r&eacute;sultat conditionne la suite.</p></section><section class="chapter"><h3 id="matrices-et-fail-fast" data-toc="matrices-et-fail-fast">Matrices et fail-fast</h3><p id="zq5o2_118">La strat&eacute;gie <code class="code" id="zq5o2_121">matrix</code> permet de tester sur plusieurs combinaisons en parall&egrave;le. L'option <code class="code" id="zq5o2_122">fail-fast</code> (activ&eacute;e par d&eacute;faut) arr&ecirc;te toutes les combinaisons d&egrave;s que l'une &eacute;choue, ce qui &eacute;conomise des minutes.</p><div class="code-block" data-lang="yaml">
+jobs:
+  test:
+    strategy:
+      matrix:
+        node-version: [18, 20, 22]
+        os: [ubuntu-latest]
+      fail-fast: true
+      max-parallel: 2
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: &gt;-
+            ${{ matrix.node-version }}
+      - run: npm ci
+      - run: npm test
+</div><p id="zq5o2_120">L'option <code class="code" id="zq5o2_123">max-parallel</code> limite le nombre de jobs simultan&eacute;s. Cela peut sembler contre-productif, mais c'est utile dans deux cas : quand vos runners sont partag&eacute;s avec d'autres projets (pour ne pas monopoliser les ressources), ou quand vos tests acc&egrave;dent &agrave; une ressource externe avec un nombre de connexions limit&eacute;.</p></section></section><section class="chapter"><h2 id="exercice-final" data-toc="exercice-final">Exercice final</h2><p id="zq5o2_124">Vous &ecirc;tes responsable CI/CD d'un projet qui compte 5 d&eacute;veloppeurs. Le pipeline actuel prend 18 minutes en moyenne et consomme environ 8 000 minutes GitHub Actions par mois. Votre objectif : r&eacute;duire le temps moyen &agrave; moins de 10 minutes et la consommation mensuelle &agrave; moins de 5 000 minutes.</p><p id="zq5o2_125">Voici le pipeline actuel :</p><div class="code-block" data-lang="yaml">
+name: CI/CD
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+      - run: npm ci                    # 2min
+      - run: npx eslint .             # 1min
+      - run: npx prettier --check .   # 30s
+      - run: npm test                  # 4min
+      - run: npm run build             # 3min
+      - run: docker build -t app .     # 5min
+      - run: docker push app           # 2min
+</div><p id="zq5o2_127">Identifiez tous les probl&egrave;mes de performance, puis proposez un workflow optimis&eacute; avec vos am&eacute;liorations. Justifiez chaque changement et estimez le gain obtenu.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-final" data-toc="correction-exercice-final">Correction exercice final</h3></div><div class="collapse__content"><p id="zq5o2_129">Les probl&egrave;mes identifi&eacute;s dans le pipeline actuel sont les suivants.</p><p id="zq5o2_130"><span class="control" id="zq5o2_140">Aucun filtre de d&eacute;clenchement</span>: le pipeline se lance sur chaque push de chaque branche et chaque PR, y compris pour des modifications de documentation.</p><p id="zq5o2_131"><span class="control" id="zq5o2_141">Pas de cache</span>: <code class="code" id="zq5o2_142">npm ci</code> ret&eacute;l&eacute;charge 100 % des d&eacute;pendances &agrave; chaque ex&eacute;cution (2 minutes perdues).</p><p id="zq5o2_132"><span class="control" id="zq5o2_143">Un seul job s&eacute;quentiel</span>: le lint, les tests et le build s'encha&icirc;nent sans parall&eacute;lisation.</p><p id="zq5o2_133"><span class="control" id="zq5o2_144">Pas de cache Docker</span>: l'image est reconstruite enti&egrave;rement &agrave; chaque fois (5 minutes).</p><p id="zq5o2_134"><span class="control" id="zq5o2_145">Build et push sur les PRs</span>: inutile, les PRs ne devraient faire que lint + tests.</p><p id="zq5o2_135">Voici le workflow optimis&eacute; :</p><div class="code-block" data-lang="yaml">
+name: CI/CD Optimise
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '*.md', 'LICENSE']
+  pull_request:
+    branches: [main]
+    paths-ignore: ['docs/**', '*.md', 'LICENSE']
+
+jobs:
+  lint:
+    name: Analyse statique
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+
+      - name: Restaurer le cache npm
+        uses: actions/cache@v5
+        with:
+          path: node_modules
+          key: &gt;-
+            deps-${{ runner.os }}-${{
+              hashFiles('package-lock.json')
+            }}
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: ESLint
+        run: npx eslint .
+
+      - name: Prettier
+        run: npx prettier --check .
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+
+      - name: Restaurer le cache npm
+        uses: actions/cache@v5
+        with:
+          path: node_modules
+          key: &gt;-
+            deps-${{ runner.os }}-${{
+              hashFiles('package-lock.json')
+            }}
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Lancer les tests
+        run: npm test
+
+  build:
+    name: Build et push Docker
+    needs: [lint, test]
+    if: &gt;-
+      github.event_name == 'push'
+      &amp;&amp; github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build et push avec cache
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: &gt;-
+            ghcr.io/${{
+              github.repository
+            }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+</div><p id="zq5o2_137"><span class="control" id="zq5o2_146">Estimation des gains :</span></p><div class="table-wrapper"><table class="wide" id="zq5o2_138"><thead><tr class="ijRowHead" id="zq5o2_147"><th id="zq5o2_153"><p>Am&eacute;lioration</p></th><th id="zq5o2_154"><p>Gain estim&eacute;</p></th></tr></thead><tbody><tr id="zq5o2_148"><td id="zq5o2_155"><p>Cache npm (hit)</p></td><td id="zq5o2_156"><p>-1m45s par ex&eacute;cution</p></td></tr><tr id="zq5o2_149"><td id="zq5o2_157"><p>Lint et tests en parall&egrave;le</p></td><td id="zq5o2_158"><p>-1m30s (au lieu de s&eacute;quentiel)</p></td></tr><tr id="zq5o2_150"><td id="zq5o2_159"><p>Cache Docker (hit partiel)</p></td><td id="zq5o2_160"><p>-2m30s sur le build</p></td></tr><tr id="zq5o2_151"><td id="zq5o2_161"><p>Pas de build sur les PRs</p></td><td id="zq5o2_162"><p>-7min par PR</p></td></tr><tr id="zq5o2_152"><td id="zq5o2_163"><p>Filtres <code class="code" id="zq5o2_165">paths-ignore</code></p></td><td id="zq5o2_164"><p>-30% d'ex&eacute;cutions</p></td></tr></tbody></table></div><p id="zq5o2_139">Le temps sur une PR passe de 18 minutes &agrave; environ 5 minutes (lint + tests en parall&egrave;le, avec cache). Le temps sur un merge passe de 18 minutes &agrave; environ 9 minutes (lint + tests en parall&egrave;le, puis build avec cache Docker). La consommation mensuelle estim&eacute;e passe de 8 000 &agrave; environ 3 500 minutes.</p></div></div></section></section><section class="chapter"><h2 id="conclusion-de-la-partie" data-toc="conclusion-de-la-partie">Conclusion de la partie</h2><p id="zq5o2_166">La performance d'un pipeline n'est pas un luxe, c'est un facteur direct de productivit&eacute;. Chaque minute gagn&eacute;e sur le pipeline est une minute de feedback plus rapide pour le d&eacute;veloppeur. Le cache des d&eacute;pendances, le cache Docker, le filtrage des d&eacute;clencheurs et la parall&eacute;lisation sont quatre leviers compl&eacute;mentaires qui, combin&eacute;s, peuvent diviser par deux ou trois le temps et le co&ucirc;t de vos pipelines. Le plus important est de mesurer avant d'optimiser : regardez vos logs, identifiez les &eacute;tapes les plus longues, et concentrez vos efforts l&agrave; o&ugrave; le gain est le plus significatif.</p></section><div class="last-modified">18 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-08-01.html" class="navigation-links__prev">Organisation et maintenabilit&eacute; des workflows</a><a href="module-08-03.html" class="navigation-links__next">S&eacute;curit&eacute; des workflows</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>

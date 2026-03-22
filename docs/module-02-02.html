@@ -1,0 +1,341 @@
+<!DOCTYPE html SYSTEM "about:legacy-compat">
+<html lang="en-US" data-preset="contrast" data-primary-color="#307FFF"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta charset="UTF-8"><meta name="robots" content="noindex"><meta name="built-on" content="2026-03-22T17:12:27.519287"><title>Rappel YAML essentiel | CI/CD avec Github Actions</title><script type="application/json" id="virtual-toc-data">[{"id":"les-types-scalaires","level":0,"title":"Les types scalaires","anchor":"#les-types-scalaires"},{"id":"listes-et-dictionnaires","level":0,"title":"Listes et dictionnaires","anchor":"#listes-et-dictionnaires"},{"id":"cha-nes-multi-lignes","level":0,"title":"Chaînes multi-lignes","anchor":"#cha-nes-multi-lignes"},{"id":"ancres-et-alias","level":0,"title":"Ancres et alias","anchor":"#ancres-et-alias"},{"id":"exercice-final","level":0,"title":"Exercice final","anchor":"#exercice-final"},{"id":"conclusion-de-la-partie","level":0,"title":"Conclusion de la partie","anchor":"#conclusion-de-la-partie"}]</script><script type="application/json" id="topic-shortcuts"></script><link href="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.css" rel="stylesheet"><meta name="msapplication-TileColor" content="#000000"><link rel="apple-touch-icon" sizes="180x180" href="https://jetbrains.com/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="https://jetbrains.com/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="https://jetbrains.com/favicon-16x16.png"><meta name="msapplication-TileImage" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-144x144.png"><meta name="msapplication-square70x70logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-70x70.png"><meta name="msapplication-square150x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-150x150.png"><meta name="msapplication-wide310x150logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x150.png"><meta name="msapplication-square310x310logo" content="https://resources.jetbrains.com/storage/ui/favicons/mstile-310x310.png"><meta name="image" content=""><!-- Open Graph --><meta property="og:title" content="Rappel YAML essentiel | CI/CD avec Github Actions"><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:site_name" content="CI/CD avec Github Actions Help"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:url" content="writerside-documentation/module-02-02.html"><!-- End Open Graph --><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content=""><meta name="twitter:title" content="Rappel YAML essentiel | CI/CD avec Github Actions"><meta name="twitter:description" content=""><meta name="twitter:creator" content=""><meta name="twitter:image:src" content=""><!-- End Twitter Card --><!-- Schema.org WebPage --><script type="application/ld+json">{
+    "@context": "http://schema.org",
+    "@type": "WebPage",
+    "@id": "writerside-documentation/module-02-02.html#webpage",
+    "url": "writerside-documentation/module-02-02.html",
+    "name": "Rappel YAML essentiel | CI/CD avec Github Actions",
+    "description": "",
+    "image": "",
+    "inLanguage":"en-US"
+}</script><!-- End Schema.org --><!-- Schema.org WebSite --><script type="application/ld+json">{
+    "@type": "WebSite",
+    "@id": "writerside-documentation/#website",
+    "url": "writerside-documentation/",
+    "name": "CI/CD avec Github Actions Help"
+}</script><!-- End Schema.org --></head><body data-id="module-02-02" data-main-title="Rappel YAML essentiel" data-article-props="{&quot;seeAlsoStyle&quot;:&quot;links&quot;}" data-template="article" data-breadcrumbs="module-02-00.md|Module 2 :  Premiers pas avec GitHub Actions"><div class="wrapper"><main class="panel _main"><header class="panel__header"><div class="container"><h3>CI/CD avec Github Actions  Help</h3><div class="panel-trigger"></div></div></header><section class="panel__content"><div class="container"><article class="article" data-shortcut-switcher="inactive"><h1 data-toc="module-02-02" id="module-02-02.md">Rappel YAML essentiel</h1><p id="-g1jhp0_3">Avant de plonger dans la structure des workflows GitHub Actions, il est indispensable de ma&icirc;triser le langage dans lequel ils sont &eacute;crits : YAML. Pensez au YAML comme &agrave; l'alphabet d'une langue &eacute;trang&egrave;re. Vous pouvez avoir un vocabulaire riche et une grammaire impeccable, mais si vous confondez les lettres, personne ne vous comprendra. De la m&ecirc;me mani&egrave;re, une erreur d'indentation en YAML transforme un workflow parfaitement con&ccedil;u en un fichier illisible pour GitHub Actions.</p><p id="-g1jhp0_4">YAML (YAML Ain't Markup Language) est un format de s&eacute;rialisation de donn&eacute;es con&ccedil;u pour &ecirc;tre lisible par les humains. Il est omnipr&eacute;sent dans le monde DevOps : Docker Compose, Kubernetes, Ansible, et bien s&ucirc;r GitHub Actions l'utilisent comme format de configuration. Ma&icirc;triser YAML, c'est donc investir dans une comp&eacute;tence transversale qui vous servira bien au-del&agrave; de ce cours.</p><section class="chapter"><h2 id="les-types-scalaires" data-toc="les-types-scalaires">Les types scalaires</h2><p id="-g1jhp0_11">Avez-vous d&eacute;j&agrave; rempli un formulaire papier avec des cases &agrave; cocher, des champs de texte libre et des champs num&eacute;riques ? YAML fonctionne de la m&ecirc;me fa&ccedil;on : chaque valeur a un type, et le moteur YAML le d&eacute;duit automatiquement selon ce que vous &eacute;crivez.</p><p id="-g1jhp0_12">En YAML, les scalaires sont les valeurs simples : cha&icirc;nes de caract&egrave;res, nombres, bool&eacute;ens et la valeur nulle. Contrairement &agrave; JSON, les guillemets sont souvent optionnels, ce qui rend le format plus lisible mais aussi plus pi&eacute;geux.</p><p id="-g1jhp0_13">Voici les principaux types scalaires et leur comportement :</p><div class="code-block" data-lang="yaml">
+# Chaînes de caractères
+nom: CloudShop
+description: &quot;Une startup e-commerce&quot;
+version: &quot;3.10&quot;  # Guillemets obligatoires ici !
+
+# Nombres
+port: 8080
+prix: 29.99
+hex: 0xFF
+
+# Booléens
+actif: true
+maintenance: false
+# Attention : yes, no, on, off sont aussi
+# des booléens en YAML 1.1
+
+# Valeur nulle
+commentaire: null
+alias: ~
+</div><p id="-g1jhp0_15">Le pi&egrave;ge le plus fr&eacute;quent concerne les versions logicielles. Sans guillemets, <code class="code" id="-g1jhp0_19">version: 3.10</code> est interpr&eacute;t&eacute; comme le nombre flottant <code class="code" id="-g1jhp0_20">3.1</code> (le z&eacute;ro final est supprim&eacute;). Avec guillemets, <code class="code" id="-g1jhp0_21">version: &quot;3.10&quot;</code> reste la cha&icirc;ne <code class="code" id="-g1jhp0_22">&quot;3.10&quot;</code>. Cette subtilit&eacute; a caus&eacute; de nombreux bugs dans des pipelines CI/CD.</p><p id="-g1jhp0_16">Un autre pi&egrave;ge classique concerne les bool&eacute;ens. En YAML 1.1 (utilis&eacute; par de nombreux parseurs), les valeurs <code class="code" id="-g1jhp0_23">yes</code>, <code class="code" id="-g1jhp0_24">no</code>, <code class="code" id="-g1jhp0_25">on</code>, <code class="code" id="-g1jhp0_26">off</code>, <code class="code" id="-g1jhp0_27">y</code>, <code class="code" id="-g1jhp0_28">n</code> sont interpr&eacute;t&eacute;es comme des bool&eacute;ens. Dans un workflow GitHub Actions :</p><div class="code-block" data-lang="yaml">
+# Piège : &quot;on&quot; est un booléen en YAML 1.1
+# GitHub Actions gère ce cas spécifique,
+# mais restez vigilants dans d'autres contextes
+on:
+  push:
+    branches: [main]
+</div><section class="chapter"><h3 id="exemple-pratique-scalaires" data-toc="exemple-pratique-scalaires">Exemple pratique 1</h3><p id="-g1jhp0_29">Voici un extrait de configuration r&eacute;aliste pour le projet CloudShop. Observez comment chaque type scalaire est utilis&eacute; &agrave; bon escient :</p><div class="code-block" data-lang="yaml">
+app:
+  name: cloudshop-api
+  version: &quot;2.1.0&quot;
+  port: 3000
+  debug: false
+  database_url: null
+  node_version: &quot;18.17&quot;
+  max_retries: 3
+  timeout: 30.5
+</div><p id="-g1jhp0_31">Remarquez que <code class="code" id="-g1jhp0_32">version</code> et <code class="code" id="-g1jhp0_33">node_version</code> sont entre guillemets pour &eacute;viter toute interpr&eacute;tation num&eacute;rique ind&eacute;sirable, tandis que <code class="code" id="-g1jhp0_34">port</code>, <code class="code" id="-g1jhp0_35">max_retries</code> et <code class="code" id="-g1jhp0_36">timeout</code> sont volontairement des nombres.</p></section></section><section class="chapter"><h2 id="listes-et-dictionnaires" data-toc="listes-et-dictionnaires">Listes et dictionnaires</h2><p id="-g1jhp0_37">Comment organisez-vous une liste de courses ? Vous &eacute;crivez les &eacute;l&eacute;ments les uns sous les autres, chacun pr&eacute;c&eacute;d&eacute; d'un tiret. YAML fait exactement la m&ecirc;me chose. Et quand vous rangez vos affaires dans des tiroirs &eacute;tiquet&eacute;s, vous cr&eacute;ez un dictionnaire : chaque tiroir a un nom (la cl&eacute;) et un contenu (la valeur).</p><p id="-g1jhp0_38">Les listes (ou s&eacute;quences) et les dictionnaires (ou mappings) sont les deux structures de donn&eacute;es composites de YAML. Leur combinaison permet de repr&eacute;senter n'importe quelle structure de donn&eacute;es.</p><div class="code-block" data-lang="yaml">
+# Liste (forme bloc)
+fruits:
+  - pomme
+  - banane
+  - cerise
+
+# Liste (forme flux, compacte)
+fruits: [pomme, banane, cerise]
+
+# Dictionnaire (forme bloc)
+serveur:
+  host: localhost
+  port: 5432
+  nom: cloudshop_db
+
+# Dictionnaire (forme flux)
+serveur: {host: localhost, port: 5432}
+</div><p id="-g1jhp0_40">La puissance de YAML vient de l'imbrication : vous pouvez combiner listes et dictionnaires &agrave; volont&eacute; pour cr&eacute;er des structures complexes.</p><div class="code-block" data-lang="yaml">
+# Liste de dictionnaires
+employes:
+  - nom: Alice
+    role: backend
+    skills:
+      - Python
+      - Go
+  - nom: Bob
+    role: frontend
+    skills:
+      - React
+      - TypeScript
+
+# Dictionnaire de listes
+equipes:
+  backend: [Alice, Charlie, Eve]
+  frontend: [Bob, Diana]
+  devops: [Frank]
+</div><p id="-g1jhp0_42">La r&egrave;gle fondamentale de YAML est l'indentation. Contrairement &agrave; JSON qui utilise des accolades et des crochets, YAML utilise les espaces pour d&eacute;limiter les blocs. Deux r&egrave;gles &agrave; retenir absolument : utilisez des espaces (jamais de tabulations) et soyez coh&eacute;rents dans le nombre d'espaces (2 espaces est la convention la plus r&eacute;pandue).</p><section class="chapter"><h3 id="exercice-1" data-toc="exercice-1">Exercice 1</h3><p id="-g1jhp0_44">Corrigez le YAML suivant qui contient cinq erreurs. Identifiez chaque erreur et expliquez pourquoi elle pose probl&egrave;me.</p><div class="code-block" data-lang="yaml">
+workflow:
+  name: CI Pipeline
+  version: 3.10
+  steps:
+    - name: Checkout
+	  uses: actions/checkout@v6
+    -name: Build
+      run: npm run build
+  env:
+      NODE_ENV: production
+       DEBUG: false
+  branches: [main, develop,]
+</div><section class="chapter"><div class="collapse"><div class="collapse__title"><h4 id="correction-exercice-1" data-toc="correction-exercice-1">Correction exercice 1</h4></div><div class="collapse__content"><p id="-g1jhp0_47">Voici les 5 erreurs identifi&eacute;es et corrig&eacute;es :</p><ol class="list _decimal" id="-g1jhp0_48" type="1"><li class="list__item" id="-g1jhp0_51"><p id="-g1jhp0_56"><span class="control" id="-g1jhp0_57">Ligne 3</span>: <code class="code" id="-g1jhp0_58">version: 3.10</code> sera interpr&eacute;t&eacute; comme le nombre <code class="code" id="-g1jhp0_59">3.1</code>. Il faut &eacute;crire <code class="code" id="-g1jhp0_60">version: &quot;3.10&quot;</code> avec des guillemets.</p></li><li class="list__item" id="-g1jhp0_52"><p id="-g1jhp0_61"><span class="control" id="-g1jhp0_62">Ligne 6</span>: l'indentation utilise une tabulation au lieu d'espaces. YAML interdit les tabulations pour l'indentation. Remplacez par 6 espaces.</p></li><li class="list__item" id="-g1jhp0_53"><p id="-g1jhp0_63"><span class="control" id="-g1jhp0_64">Ligne 7</span>: il manque un espace entre le tiret et <code class="code" id="-g1jhp0_65">name</code>. &Eacute;crivez <code class="code" id="-g1jhp0_66">- name: Build</code> avec un espace apr&egrave;s le tiret.</p></li><li class="list__item" id="-g1jhp0_54"><p id="-g1jhp0_67"><span class="control" id="-g1jhp0_68">Ligne 11</span>: <code class="code" id="-g1jhp0_69">DEBUG</code> a une indentation incoh&eacute;rente (7 espaces au lieu de 6). Alignez-le avec <code class="code" id="-g1jhp0_70">NODE_ENV</code>.</p></li><li class="list__item" id="-g1jhp0_55"><p id="-g1jhp0_71"><span class="control" id="-g1jhp0_72">Ligne 12</span>: la virgule finale dans <code class="code" id="-g1jhp0_73">[main, develop,]</code> est techniquement valide en YAML, mais elle peut poser des probl&egrave;mes de compatibilit&eacute;. Supprimez-la pour plus de s&ucirc;ret&eacute;.</p></li></ol><p id="-g1jhp0_49">Voici le YAML corrig&eacute; :</p><div class="code-block" data-lang="yaml">
+workflow:
+  name: CI Pipeline
+  version: &quot;3.10&quot;
+  steps:
+    - name: Checkout
+      uses: actions/checkout@v6
+    - name: Build
+      run: npm run build
+  env:
+    NODE_ENV: production
+    DEBUG: false
+  branches: [main, develop]
+</div></div></div></section></section></section><section class="chapter"><h2 id="cha-nes-multi-lignes" data-toc="cha-nes-multi-lignes">Cha&icirc;nes multi-lignes</h2><p id="-g1jhp0_74">Avez-vous d&eacute;j&agrave; eu besoin d'&eacute;crire un long paragraphe dans un fichier de configuration ? Ou un script shell de plusieurs lignes ? YAML propose deux op&eacute;rateurs pour g&eacute;rer les cha&icirc;nes multi-lignes, et les confondre est une source d'erreurs classique dans les workflows GitHub Actions.</p><p id="-g1jhp0_75">Le pipe (<code class="code" id="-g1jhp0_83">|</code>) pr&eacute;serve les sauts de ligne. Le chevron (<code class="code" id="-g1jhp0_84">&gt;</code>) les remplace par des espaces (repliement ou &quot;folding&quot;). C'est la diff&eacute;rence entre copier-coller un po&egrave;me (on garde les retours &agrave; la ligne) et reformater un paragraphe (on fusionne les lignes).</p><div class="code-block" data-lang="yaml">
+# Pipe : préserve les sauts de ligne
+script_shell: |
+  echo &quot;Étape 1 : installation&quot;
+  npm install
+  echo &quot;Étape 2 : tests&quot;
+  npm test
+
+# Chevron : replie en une seule ligne
+description: &gt;
+  Cette application est un service
+  e-commerce qui gère le catalogue
+  produits et les commandes clients.
+# Résultat : &quot;Cette application est un service
+# e-commerce qui gère le catalogue produits
+# et les commandes clients.\n&quot;
+</div><p id="-g1jhp0_77">Les variantes avec tiret (<code class="code" id="-g1jhp0_85">|-</code> et <code class="code" id="-g1jhp0_86">&gt;-</code>) suppriment le saut de ligne final :</p><div class="code-block" data-lang="yaml">
+# Avec saut de ligne final (par défaut)
+avec_newline: |
+  dernière ligne
+# Valeur : &quot;dernière ligne\n&quot;
+
+# Sans saut de ligne final
+sans_newline: |-
+  dernière ligne
+# Valeur : &quot;dernière ligne&quot;
+</div><p id="-g1jhp0_79">Dans GitHub Actions, le pipe <code class="code" id="-g1jhp0_87">|</code> est omnipr&eacute;sent pour les steps <code class="code" id="-g1jhp0_88">run</code> multi-lignes :</p><div class="code-block" data-lang="yaml">
+steps:
+  - name: Build and test
+    run: |
+      npm ci
+      npm run build
+      npm test -- --coverage
+</div><p id="-g1jhp0_81">Et le chevron <code class="code" id="-g1jhp0_89">&gt;-</code> est utile pour les longues conditions <code class="code" id="-g1jhp0_90">if</code> qui tiennent difficilement sur une seule ligne.</p><section class="chapter"><h3 id="r-capitulatif-des-syntaxes-multi-ligne" data-toc="r-capitulatif-des-syntaxes-multi-ligne">R&eacute;capitulatif des syntaxes multi-ligne</h3><div class="table-wrapper"><table class="wide" id="-g1jhp0_91"><thead><tr class="ijRowHead" id="-g1jhp0_94"><th id="-g1jhp0_101"><p>Syntaxe</p></th><th id="-g1jhp0_102"><p>Type</p></th><th id="-g1jhp0_103"><p>Gestion des retours &agrave; la ligne</p></th><th id="-g1jhp0_104"><p>Exemple YAML</p></th><th id="-g1jhp0_105"><p>R&eacute;sultat interpr&eacute;t&eacute;</p></th></tr></thead><tbody><tr id="-g1jhp0_95"><td id="-g1jhp0_106"><p><code class="code" id="-g1jhp0_111">|</code></p></td><td id="-g1jhp0_107"><p>Literal block</p></td><td id="-g1jhp0_108"><p>Les retours &agrave; la ligne sont conserv&eacute;s</p></td><td id="-g1jhp0_109"><p><code class="code" id="-g1jhp0_112">text: \|</code><br><code class="code" id="-g1jhp0_114">ligne 1</code><br><code class="code" id="-g1jhp0_116">ligne 2</code></p></td><td id="-g1jhp0_110"><p><code class="code" id="-g1jhp0_117">ligne 1\nligne 2\n</code></p></td></tr><tr id="-g1jhp0_96"><td id="-g1jhp0_118"><p><code class="code" id="-g1jhp0_123">| -</code></p></td><td id="-g1jhp0_119"><p>Literal block</p></td><td id="-g1jhp0_120"><p>Les retours &agrave; la ligne sont conserv&eacute;s mais le dernier est supprim&eacute;</p></td><td id="-g1jhp0_121"><p><code class="code" id="-g1jhp0_124">text: \|-</code><br><code class="code" id="-g1jhp0_126">ligne 1</code><br><code class="code" id="-g1jhp0_128">ligne 2</code></p></td><td id="-g1jhp0_122"><p><code class="code" id="-g1jhp0_129">ligne 1\nligne 2</code></p></td></tr><tr id="-g1jhp0_97"><td id="-g1jhp0_130"><p><code class="code" id="-g1jhp0_135">| +</code></p></td><td id="-g1jhp0_131"><p>Literal block</p></td><td id="-g1jhp0_132"><p>Les retours &agrave; la ligne sont conserv&eacute;s et les lignes vides finales aussi</p></td><td id="-g1jhp0_133"><p><code class="code" id="-g1jhp0_136">text: \|+</code><br><code class="code" id="-g1jhp0_138">ligne 1</code><br><code class="code" id="-g1jhp0_140">ligne 2</code></p></td><td id="-g1jhp0_134"><p><code class="code" id="-g1jhp0_141">ligne 1\nligne 2\n\n</code></p></td></tr><tr id="-g1jhp0_98"><td id="-g1jhp0_142"><p><code class="code" id="-g1jhp0_147">&gt;</code></p></td><td id="-g1jhp0_143"><p>Folded block</p></td><td id="-g1jhp0_144"><p>Les retours &agrave; la ligne deviennent des espaces</p></td><td id="-g1jhp0_145"><p><code class="code" id="-g1jhp0_148">text: &gt;</code><br><code class="code" id="-g1jhp0_150">ligne 1</code><br><code class="code" id="-g1jhp0_152">ligne 2</code></p></td><td id="-g1jhp0_146"><p><code class="code" id="-g1jhp0_153">ligne 1 ligne 2\n</code></p></td></tr><tr id="-g1jhp0_99"><td id="-g1jhp0_154"><p><code class="code" id="-g1jhp0_159">&gt;-</code></p></td><td id="-g1jhp0_155"><p>Folded block</p></td><td id="-g1jhp0_156"><p>Les retours &agrave; la ligne deviennent des espaces et le dernier newline est supprim&eacute;</p></td><td id="-g1jhp0_157"><p><code class="code" id="-g1jhp0_160">text: &gt;-</code><br><code class="code" id="-g1jhp0_162">ligne 1</code><br><code class="code" id="-g1jhp0_164">ligne 2</code></p></td><td id="-g1jhp0_158"><p><code class="code" id="-g1jhp0_165">ligne 1 ligne 2</code></p></td></tr><tr id="-g1jhp0_100"><td id="-g1jhp0_166"><p><code class="code" id="-g1jhp0_171">&gt;+</code></p></td><td id="-g1jhp0_167"><p>Folded block</p></td><td id="-g1jhp0_168"><p>Les retours &agrave; la ligne deviennent des espaces et les lignes vides finales sont conserv&eacute;es</p></td><td id="-g1jhp0_169"><p><code class="code" id="-g1jhp0_172">text: &gt;+</code><br><code class="code" id="-g1jhp0_174">ligne 1</code><br><code class="code" id="-g1jhp0_176">ligne 2</code></p></td><td id="-g1jhp0_170"><p><code class="code" id="-g1jhp0_177">ligne 1 ligne 2\n\n</code></p></td></tr></tbody></table></div><p id="-g1jhp0_92"><span class="control" id="-g1jhp0_178">Exemples</span></p><div class="code-block" data-lang="yaml">
+# YAML — exemples des syntaxes multiligne
+
+# ---------------------------------------------------
+# 1 — Literal block (|)
+# Les retours à la ligne sont conservés
+# ---------------------------------------------------
+
+message_literal: |
+  Bonjour
+  Ceci est un texte
+  sur plusieurs lignes
+
+# Résultat interprété
+# &quot;Bonjour\nCeci est un texte\nsur plusieurs lignes\n&quot;
+
+
+# ---------------------------------------------------
+# 2 — Literal block sans newline final (|-)
+# Identique à | mais supprime le retour à la ligne final
+# ---------------------------------------------------
+
+message_literal_strip: |-
+  Bonjour
+  Ceci est un texte
+  sur plusieurs lignes
+
+# Résultat interprété
+# &quot;Bonjour\nCeci est un texte\nsur plusieurs lignes&quot;
+
+
+# ---------------------------------------------------
+# 3 — Literal block avec conservation des lignes vides finales (|+)
+# Conserve explicitement les lignes vides finales
+# ---------------------------------------------------
+
+message_literal_keep: |+
+  Bonjour
+  Ceci est un texte
+  sur plusieurs lignes
+
+
+# Résultat interprété
+# &quot;Bonjour\nCeci est un texte\nsur plusieurs lignes\n\n&quot;
+
+
+# ---------------------------------------------------
+# 4 — Folded block (&gt;)
+# Les retours à la ligne deviennent des espaces
+# ---------------------------------------------------
+
+message_folded: &gt;
+  Bonjour
+  Ceci est un texte
+  sur plusieurs lignes
+
+# Résultat interprété
+# &quot;Bonjour Ceci est un texte sur plusieurs lignes\n&quot;
+
+
+# ---------------------------------------------------
+# 5 — Folded block sans newline final (&gt;-)
+# Très utilisé dans GitHub Actions
+# ---------------------------------------------------
+
+condition: &gt;-
+  github.ref == 'refs/heads/main' &amp;&amp;
+  github.event_name == 'push'
+
+# Résultat interprété
+# &quot;github.ref == 'refs/heads/main' &amp;&amp; github.event_name == 'push'&quot;
+
+
+# ---------------------------------------------------
+# 6 — Folded block avec conservation des lignes vides finales (&gt;+)
+# ---------------------------------------------------
+
+message_folded_keep: &gt;+
+  Bonjour
+  Ceci est un texte
+  sur plusieurs lignes
+
+
+# Résultat interprété
+# &quot;Bonjour Ceci est un texte sur plusieurs lignes\n\n&quot;
+</div></section></section><section class="chapter"><h2 id="ancres-et-alias" data-toc="ancres-et-alias">Ancres et alias</h2><p id="-g1jhp0_179">Vous est-il d&eacute;j&agrave; arriv&eacute; de copier-coller la m&ecirc;me configuration &agrave; plusieurs endroits d'un fichier, puis de modifier un endroit en oubliant les autres ? Les ancres et alias YAML r&eacute;solvent ce probl&egrave;me en permettant de d&eacute;finir un bloc une seule fois et de le r&eacute;utiliser ailleurs.</p><p id="-g1jhp0_180">Une ancre (<code class="code" id="-g1jhp0_184">&amp;nom</code>) marque un bloc. Un alias (<code class="code" id="-g1jhp0_185">*nom</code>) le r&eacute;utilise. L'op&eacute;rateur de fusion (<code class="code" id="-g1jhp0_186">&lt;&lt;:</code>) permet d'injecter un dictionnaire ancr&eacute; dans un autre dictionnaire.</p><div class="code-block" data-lang="yaml">
+# Définition d'une ancre
+defaults: &amp;default_config
+  timeout: 30
+  retries: 3
+  verbose: false
+
+# Réutilisation avec alias
+production:
+  &lt;&lt;: *default_config
+  verbose: true
+  # Résultat : timeout: 30, retries: 3,
+  # verbose: true (écrasé)
+
+staging:
+  &lt;&lt;: *default_config
+  timeout: 60
+  # Résultat : timeout: 60 (écrasé),
+  # retries: 3, verbose: false
+</div><aside class="prompt" data-type="note" data-title="" id="-g1jhp0_182"><p id="-g1jhp0_187">Les ancres et alias YAML ne sont <span class="control" id="-g1jhp0_188">pas support&eacute;s</span> dans les fichiers workflow GitHub Actions. GitHub Actions utilise son propre m&eacute;canisme de r&eacute;utilisation (workflows r&eacute;utilisables, actions composites). Cependant, ma&icirc;triser les ancres reste utile pour d'autres outils DevOps comme Docker Compose ou les fichiers de configuration Ansible.</p></aside><section class="chapter"><h3 id="exercice-2" data-toc="exercice-2">Exercice 2</h3><p id="-g1jhp0_189">&Eacute;crivez un fichier YAML repr&eacute;sentant la configuration de 3 environnements (development, staging, production) pour le projet CloudShop. Chaque environnement doit avoir : un <code class="code" id="-g1jhp0_191">host</code>, un <code class="code" id="-g1jhp0_192">port</code>, un <code class="code" id="-g1jhp0_193">database</code>, un <code class="code" id="-g1jhp0_194">debug</code> (bool&eacute;en) et un <code class="code" id="-g1jhp0_195">replicas</code> (nombre). Utilisez des ancres pour factoriser les valeurs communes et surchargez uniquement ce qui diff&egrave;re.</p><section class="chapter"><div class="collapse"><div class="collapse__title"><h4 id="correction-exercice-2" data-toc="correction-exercice-2">Correction exercice 2</h4></div><div class="collapse__content"><div class="code-block" data-lang="yaml">
+# Configuration par défaut
+default_env: &amp;defaults
+  port: 3000
+  replicas: 1
+  debug: false
+
+environments:
+  development:
+    &lt;&lt;: *defaults
+    host: localhost
+    database: cloudshop_dev
+    debug: true
+
+  staging:
+    &lt;&lt;: *defaults
+    host: staging.cloudshop.io
+    database: cloudshop_staging
+    replicas: 2
+
+  production:
+    &lt;&lt;: *defaults
+    host: api.cloudshop.io
+    database: cloudshop_prod
+    replicas: 5
+</div><p id="-g1jhp0_197">L'ancre <code class="code" id="-g1jhp0_198">&amp;defaults</code> est d&eacute;finie une seule fois avec les valeurs communes. Chaque environnement fusionne ces valeurs avec <code class="code" id="-g1jhp0_199">&lt;&lt;: *defaults</code> puis surcharge uniquement ce qui lui est propre. Par exemple, <code class="code" id="-g1jhp0_200">development</code> active le mode <code class="code" id="-g1jhp0_201">debug</code> tandis que <code class="code" id="-g1jhp0_202">production</code> augmente le nombre de <code class="code" id="-g1jhp0_203">replicas</code> &agrave; 5.</p></div></div></section></section></section><section class="chapter"><h2 id="exercice-final" data-toc="exercice-final">Exercice final</h2><p id="-g1jhp0_204">L'&eacute;quipe CloudShop vous demande de valider un fichier de configuration YAML complet. Le fichier suivant contient 8 erreurs de nature diverse (types, indentation, syntaxe, s&eacute;mantique). Identifiez et corrigez chaque erreur en expliquant son impact potentiel.</p><div class="code-block" data-lang="yaml">
+services:
+  api:
+    image: node:18-alpine
+    port: 3000
+    environment:
+    	NODE_ENV: production
+      LOG_LEVEL: info
+      VERSION: 1.20
+    volumes:
+      - ./src:/app/src
+      -./config:/app/config
+    depends_on:
+      - database
+      - cache
+    healthcheck:
+      interval: 30s
+      timeout: 10
+      retries: three
+
+  database:
+    image: postgres:15
+    environment:
+      POSTGRES_PASSWORD: s3cr3t
+      POSTGRES_DB: cloudshop
+    ports: [5432:5432]
+
+  cache:
+    image redis:7-alpine
+    ports:
+      - 6379:6379
+</div><section class="chapter"><div class="collapse"><div class="collapse__title"><h3 id="correction-exercice-final" data-toc="correction-exercice-final">Correction exercice final</h3></div><div class="collapse__content"><p id="-g1jhp0_207">Voici les 8 erreurs identifi&eacute;es :</p><ol class="list _decimal" id="-g1jhp0_208" type="1"><li class="list__item" id="-g1jhp0_211"><p id="-g1jhp0_219"><span class="control" id="-g1jhp0_220">Ligne 6</span>: tabulation au lieu d'espaces pour l'indentation de <code class="code" id="-g1jhp0_221">NODE_ENV</code>. Remplacez par des espaces.</p></li><li class="list__item" id="-g1jhp0_212"><p id="-g1jhp0_222"><span class="control" id="-g1jhp0_223">Ligne 8</span>: <code class="code" id="-g1jhp0_224">VERSION: 1.20</code> sera interpr&eacute;t&eacute; comme <code class="code" id="-g1jhp0_225">1.2</code>. &Eacute;crivez <code class="code" id="-g1jhp0_226">VERSION: &quot;1.20&quot;</code>.</p></li><li class="list__item" id="-g1jhp0_213"><p id="-g1jhp0_227"><span class="control" id="-g1jhp0_228">Ligne 11</span>: il manque un espace entre le tiret et <code class="code" id="-g1jhp0_229">./config</code>. &Eacute;crivez <code class="code" id="-g1jhp0_230">- ./config:/app/config</code>.</p></li><li class="list__item" id="-g1jhp0_214"><p id="-g1jhp0_231"><span class="control" id="-g1jhp0_232">Ligne 16</span>: <code class="code" id="-g1jhp0_233">30s</code> est une cha&icirc;ne, mais <code class="code" id="-g1jhp0_234">timeout: 10</code> est un nombre. Si l'outil attend des cha&icirc;nes avec unit&eacute;, &eacute;crivez <code class="code" id="-g1jhp0_235">timeout: 10s</code>. Si ce sont des nombres, &eacute;crivez <code class="code" id="-g1jhp0_236">interval: 30</code>. L'incoh&eacute;rence est l'erreur.</p></li><li class="list__item" id="-g1jhp0_215"><p id="-g1jhp0_237"><span class="control" id="-g1jhp0_238">Ligne 17</span>: <code class="code" id="-g1jhp0_239">retries: three</code> est une cha&icirc;ne, pas un nombre. &Eacute;crivez <code class="code" id="-g1jhp0_240">retries: 3</code>.</p></li><li class="list__item" id="-g1jhp0_216"><p id="-g1jhp0_241"><span class="control" id="-g1jhp0_242">Ligne 24</span>: <code class="code" id="-g1jhp0_243">ports: [5432:5432]</code> pose probl&egrave;me car <code class="code" id="-g1jhp0_244">5432:5432</code> en forme flux est interpr&eacute;t&eacute; comme une paire cl&eacute;-valeur. Utilisez <code class="code" id="-g1jhp0_245">ports: [&quot;5432:5432&quot;]</code> avec des guillemets ou la forme bloc.</p></li><li class="list__item" id="-g1jhp0_217"><p id="-g1jhp0_246"><span class="control" id="-g1jhp0_247">Ligne 27</span>: il manque les deux-points apr&egrave;s <code class="code" id="-g1jhp0_248">image</code>. &Eacute;crivez <code class="code" id="-g1jhp0_249">image: redis:7-alpine</code>.</p></li><li class="list__item" id="-g1jhp0_218"><p id="-g1jhp0_250"><span class="control" id="-g1jhp0_251">Indentation g&eacute;n&eacute;rale</span>: l'indentation de <code class="code" id="-g1jhp0_252">NODE_ENV</code> (ligne 6) et <code class="code" id="-g1jhp0_253">LOG_LEVEL</code> (ligne 7) ne sont pas align&eacute;es &agrave; cause de la tabulation en ligne 6.</p></li></ol><p id="-g1jhp0_209">Fichier corrig&eacute; :</p><div class="code-block" data-lang="yaml">
+services:
+  api:
+    image: node:18-alpine
+    port: 3000
+    environment:
+      NODE_ENV: production
+      LOG_LEVEL: info
+      VERSION: &quot;1.20&quot;
+    volumes:
+      - ./src:/app/src
+      - ./config:/app/config
+    depends_on:
+      - database
+      - cache
+    healthcheck:
+      interval: 30
+      timeout: 10
+      retries: 3
+
+  database:
+    image: postgres:15
+    environment:
+      POSTGRES_PASSWORD: s3cr3t
+      POSTGRES_DB: cloudshop
+    ports:
+      - &quot;5432:5432&quot;
+
+  cache:
+    image: redis:7-alpine
+    ports:
+      - &quot;6379:6379&quot;
+</div></div></div></section></section><section class="chapter"><h2 id="conclusion-de-la-partie" data-toc="conclusion-de-la-partie">Conclusion de la partie</h2><p id="-g1jhp0_254">Vous ma&icirc;trisez d&eacute;sormais les fondamentaux de YAML : les types scalaires et leurs pi&egrave;ges (versions, bool&eacute;ens), les structures composites (listes et dictionnaires imbriqu&eacute;s), les cha&icirc;nes multi-lignes (<code class="code" id="-g1jhp0_255">|</code> pour pr&eacute;server, <code class="code" id="-g1jhp0_256">&gt;</code> pour replier), et les ancres/alias pour la r&eacute;utilisation. Ces comp&eacute;tences sont le pr&eacute;requis indispensable pour aborder sereinement la structure des workflows GitHub Actions dans les parties suivantes. Gardez en t&ecirc;te que la majorit&eacute; des erreurs de workflow que vous rencontrerez dans votre carri&egrave;re seront, en r&eacute;alit&eacute;, des erreurs YAML.</p></section><div class="last-modified">18 mars 2026</div><div data-feedback-placeholder="true"></div><div class="navigation-links _bottom"><a href="module-02-01.html" class="navigation-links__prev">Les concepts fondamentaux de GitHub Actions</a><a href="module-02-03.html" class="navigation-links__next">Structure d'un fichier workflow</a></div></article><div id="disqus_thread"></div></div></section></main></div><script src="https://resources.jetbrains.com/writerside/apidoc/6.25.3-b857/app.js"></script></body></html>
