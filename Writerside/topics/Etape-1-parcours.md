@@ -156,9 +156,7 @@ RUN apk add --no-cache \
     && \
     # Dépendances temporaires (compilation uniquement)
     apk add --no-cache --virtual .build-deps \
-    icu-dev \
-    libpq-dev \
-    linux-headers \
+    $PHPIZE_DEPS icu-dev libpq-dev linux-headers \
     && \
     # Extensions PHP
     docker-php-ext-install -j$(nproc) \
@@ -309,7 +307,7 @@ FROM php:8.4-fpm-alpine AS base
 
 RUN apk add --no-cache icu-libs libpq \
     && apk add --no-cache --virtual .build-deps \
-       icu-dev libpq-dev linux-headers \
+       $PHPIZE_DEPS icu-dev libpq-dev linux-headers \
     && docker-php-ext-install -j$(nproc) pdo_pgsql intl opcache \
     && pecl install redis && docker-php-ext-enable redis \
     && apk del .build-deps \

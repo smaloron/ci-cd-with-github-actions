@@ -149,7 +149,7 @@ Les actions proviennent de trois sources :
 - uses: ./.github/actions/mon-action
 ```
 
-Le `@v4` après le nom de l'action indique la version. Nous
+Le `@v6` après le nom de l'action indique la version. Nous
 verrons dans un module ultérieur pourquoi il est important de
 contrôler précisément cette version.
 
@@ -189,7 +189,7 @@ graph TD
     J1 -->|contient| S1["Step 1 : run echo"]
     J1 -->|contient| S2["Step 2 : uses action"]
     J1 -->|contient| S3["Step 3 : run npm test"]
-    S2 -->|appelle| A["Action (checkout@v4)"]
+    S2 -->|appelle| A["Action (checkout@v6)"]
 ```
 
 Pour rendre ces concepts concrets, utilisons une analogie que vous
